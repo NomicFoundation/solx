@@ -1,4 +1,4 @@
-//! { "cases": [ {
+//! { "modes": [ "E" ], "cases": [ {
 //!     "name": "calldata_uint",
 //!     "inputs": [ { "method": "copyUint", "calldata": [ "0x20", "1", "256" ] } ],
 //!     "expected": { "return_data": [], "exception": true }
@@ -42,6 +42,22 @@
 //!     "name": "storage_unpacked_bytes",
 //!     "inputs": [ { "method": "copyDirtyStorageBytes", "calldata": [] } ],
 //!     "expected": [ "0xffffffffffffffffffffffffffffffffffffff01" ]
+//! }, {
+//!     "name": "calldata_uint_to_memory",
+//!     "inputs": [ { "method": "copyUintToMemory", "calldata": [ "0x20", "1", "256" ] } ],
+//!     "expected": [ "0x20", "1", "0" ]
+//! }, {
+//!     "name": "calldata_int_to_memory",
+//!     "inputs": [ { "method": "copyIntToMemory", "calldata": [ "0x20", "1", "128" ] } ],
+//!     "expected": [ "0x20", "1", "-128" ]
+//! }, {
+//!     "name": "calldata_nested_to_memory",
+//!     "inputs": [ { "method": "copyNestedToMemory", "calldata": [ "0x20", "1", "0x20", "1", "256" ] } ],
+//!     "expected": { "return_data": [], "exception": true }
+//! }, {
+//!     "name": "calldata_struct_to_memory",
+//!     "inputs": [ { "method": "copyStructToMemory", "calldata": [ "0x20", "1", "256", "0" ] } ],
+//!     "expected": { "return_data": [], "exception": true }
 //! } ] }
 
 // SPDX-License-Identifier: MIT
@@ -52,9 +68,14 @@ pragma solidity >=0.8.0;
 // calldata element reverts, a dirty memory enum panics, any other dirty memory
 // element is canonicalized, a storage element is sign-extended before it is
 // widened, and a storage element alone in its slot is masked to its storage
-// bytes.
+// bytes. A calldata array copied into memory is cleaned element by element,
+// unless its elements are dynamically encoded or structs, which decodes and validates them.
 contract Test {
   enum E { A, B, C }
+
+  struct S {
+    uint8[2] values;
+  }
 
   uint16[] s16;
   int8[] si8;
@@ -143,5 +164,21 @@ contract Test {
       mstore(0, db20.slot)
       r := sload(keccak256(0, 32))
     }
+  }
+
+  function copyUintToMemory(uint8[] calldata a) external pure returns (uint8[] memory) {
+    return a;
+  }
+
+  function copyIntToMemory(int8[] calldata a) external pure returns (int8[] memory) {
+    return a;
+  }
+
+  function copyNestedToMemory(uint8[][] calldata a) external pure returns (uint8[][] memory) {
+    return a;
+  }
+
+  function copyStructToMemory(S[] calldata a) external pure returns (S[] memory) {
+    return a;
   }
 }
