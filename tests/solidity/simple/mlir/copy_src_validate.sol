@@ -26,16 +26,28 @@
 //!     "name": "storage_packed_to_unpacked_int",
 //!     "inputs": [ { "method": "copyPackedStorageToUnpacked", "calldata": [] } ],
 //!     "expected": [ "-1" ]
+//! }, {
+//!     "name": "memory_bool",
+//!     "inputs": [ { "method": "copyDirtyMemoryBool", "calldata": [] } ],
+//!     "expected": [ "1" ]
+//! }, {
+//!     "name": "storage_unpacked_int",
+//!     "inputs": [ { "method": "copyDirtyStorage", "calldata": [] } ],
+//!     "expected": [ "0xffffffffffffffffffffffffffffffff01" ]
+//! }, {
+//!     "name": "storage_unpacked_bytes",
+//!     "inputs": [ { "method": "copyDirtyStorageBytes", "calldata": [] } ],
+//!     "expected": [ "0xffffffffffffffffffffffffffffffffffffff01" ]
 //! } ] }
 
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.8.0;
 
-// An array copy into storage with an element-type conversion reads the source
-// element as its own type: a dirty calldata element reverts, a dirty memory
-// element is canonicalized, a storage element is sign-extended before it is
-// widened.
+// An array copy into storage reads the source element as its own type: a dirty
+// calldata element reverts, a dirty memory element is canonicalized, a storage
+// element is sign-extended before it is widened, and a storage element alone in
+// its slot is masked to its storage bytes.
 contract Test {
   uint16[] s16;
   int8[] si8;
@@ -43,6 +55,10 @@ contract Test {
   bytes16[] sb16;
   int136[] si136;
   int256[] si256;
+  bytes20[] sb20;
+  bool[] sb;
+  int136[] di136;
+  bytes20[] db20;
 
   function copyUint(uint8[] calldata a) external {
     s16 = a;
@@ -80,5 +96,38 @@ contract Test {
     si8.push(-1);
     si136 = si8;
     return si136[0];
+  }
+
+  function copyDirtyMemoryBool() external returns (bool) {
+    bool[] memory a = new bool[](1);
+    assembly { mstore(add(a, 32), 0x100) }
+    sb = a;
+    return sb[0];
+  }
+
+  function copyDirtyStorage() external returns (bytes32 r) {
+    si136.push(1);
+    assembly {
+      mstore(0, si136.slot)
+      sstore(keccak256(0, 32), not(0xfe))
+    }
+    di136 = si136;
+    assembly {
+      mstore(0, di136.slot)
+      r := sload(keccak256(0, 32))
+    }
+  }
+
+  function copyDirtyStorageBytes() external returns (bytes32 r) {
+    sb20.push(bytes20(uint160(1)));
+    assembly {
+      mstore(0, sb20.slot)
+      sstore(keccak256(0, 32), not(0xfe))
+    }
+    db20 = sb20;
+    assembly {
+      mstore(0, db20.slot)
+      r := sload(keccak256(0, 32))
+    }
   }
 }
