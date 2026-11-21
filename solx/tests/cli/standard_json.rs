@@ -25,6 +25,38 @@ fn default() -> anyhow::Result<()> {
     Ok(())
 }
 
+#[test_case(
+    crate::common::standard_json!("solidity_urls_fallback.json"),
+    include_str!("../data/standard_json_output/solidity_urls_fallback.json");
+    "first_readable"
+)]
+#[test_case(
+    crate::common::standard_json!("solidity_urls_missing.json"),
+    include_str!("../data/standard_json_output/solidity_urls_missing.json");
+    "all_missing"
+)]
+#[test_case(
+    crate::common::standard_json!("solidity_urls_empty.json"),
+    include_str!("../data/standard_json_output/solidity_urls_empty.json");
+    "empty"
+)]
+fn source_urls(input: &str, expected: &str) -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let result = crate::cli::execute_solx(&["--standard-json", input])?.success();
+    let mut output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
+    let expected: serde_json::Value = serde_json::from_str(expected)?;
+
+    // solc emits an empty sources object where solx omits it.
+    output
+        .as_object_mut()
+        .expect("standard JSON output is an object")
+        .entry("sources")
+        .or_insert_with(|| serde_json::json!({}));
+    assert_eq!(output, expected);
+    Ok(())
+}
+
 #[test]
 fn stdin() -> anyhow::Result<()> {
     crate::common::setup()?;

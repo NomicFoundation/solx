@@ -1,0 +1,18 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "tests/data/contracts/solidity/PragmaCaret.sol": {
+      "urls": []
+    }
+  },
+  "settings": {
+    "evmVersion": "cancun",
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi"
+        ]
+      }
+    }
+  }
+}

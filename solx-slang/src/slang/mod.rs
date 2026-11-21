@@ -62,43 +62,35 @@ impl Slang {
         input_json: &mut solx_standard_json::Input,
     ) -> anyhow::Result<solx_standard_json::Output> {
         let mut profiler = Profiler::default();
-        let mut output = solx_standard_json::Output::new(&input_json.sources);
-
         if input_json.language != solx_standard_json::InputLanguage::Solidity {
+            let mut output = solx_standard_json::Output::new(&input_json.sources);
             output
                 .errors
                 .push(OutputError::new_error("Yul is not supported yet."));
             return Ok(output);
         }
 
+        let mut diagnostics = Vec::new();
         if input_json.settings.via_ir {
-            output.errors.push(OutputError::new_warning(
+            diagnostics.push(OutputError::new_warning(
                 "viaIR is ignored: Slang has a single compilation pipeline.",
             ));
         }
 
-        if let Err(error) = input_json.resolve_sources() {
-            output.errors.push(OutputError::new_error(error));
+        if let Err(error) = input_json.resolve_sources(&mut diagnostics) {
+            diagnostics.push(OutputError::new_error(error));
+        }
+        let mut output = solx_standard_json::Output::new(&input_json.sources);
+        output.errors = diagnostics;
+        if output.has_errors() || input_json.sources.is_empty() {
             return Ok(output);
         }
 
-        let mut sources = BTreeMap::new();
-        for (path, source) in input_json.sources.iter() {
-            let Some(source_code) = source.content() else {
-                output.errors.push(OutputError::new_error_with_data(
-                    Some(path.as_str()),
-                    "Source content is unavailable.",
-                    Some(SourceLocation::new(
-                        path.to_owned(),
-                        SourceLocation::UNKNOWN_OFFSET,
-                        SourceLocation::UNKNOWN_OFFSET,
-                    )),
-                    Some(&input_json.sources),
-                ));
-                continue;
-            };
-            sources.insert(path.as_str().into(), source_code);
-        }
+        let sources = input_json
+            .sources
+            .iter()
+            .filter_map(|(path, source)| Some((path.as_str().into(), source.content()?)))
+            .collect::<BTreeMap<_, _>>();
 
         let language_version = match Self::language_version(
             input_json.settings.solidity_version.as_ref(),

@@ -60,47 +60,35 @@ impl Source {
     pub fn try_from_path(path: &Path) -> anyhow::Result<Self> {
         let content = if path.to_string_lossy() == Self::STDIN_INPUT_IDENTIFIER {
             std::io::read_to_string(std::io::stdin()).map_err(|error| {
-                anyhow::anyhow!("{} reading: {error}", Self::STDIN_OUTPUT_IDENTIFIER)
+                let message = format!("{} reading: {error}", Self::STDIN_OUTPUT_IDENTIFIER);
+                anyhow::Error::new(error).context(message)
             })
         } else {
-            std::fs::read_to_string(path)
-                .map_err(|error| anyhow::anyhow!("File {path:?} reading: {error}"))
+            std::fs::read_to_string(path).map_err(|error| {
+                let message = format!("File \"{}\" reading: {error}", path.display());
+                anyhow::Error::new(error).context(message)
+            })
         }?;
 
         Ok(Self::new(content))
     }
 
-    ///
-    /// Tries to resolve the source code.
-    ///
-    /// At the moment only one URL pointing to the file system is supported.
-    ///
-    pub fn try_resolve(&mut self) -> anyhow::Result<()> {
+    /// Loads the first readable URL and returns the preceding read failures in input order.
+    pub fn try_resolve(&mut self) -> anyhow::Result<Vec<(String, anyhow::Error)>> {
         match (self.content.as_ref(), self.urls.as_ref()) {
-            (Some(_), None) => Ok(()),
+            (Some(_), None) => Ok(Vec::new()),
             (None, Some(urls)) => {
-                let mut errors = Vec::with_capacity(urls.len());
-                for url in urls.iter() {
-                    let url_path = PathBuf::from(url);
-                    match Source::try_from_path(url_path.as_path()) {
+                let mut failures = Vec::new();
+                for url in urls {
+                    match Self::try_from_path(Path::new(url.as_str())) {
                         Ok(resolved) => {
                             *self = resolved;
-                            break;
+                            return Ok(failures);
                         }
-                        Err(error) => errors.push(error),
+                        Err(error) => failures.push((url.clone(), error)),
                     }
                 }
-                if !errors.is_empty() {
-                    anyhow::bail!(
-                        "{}",
-                        errors
-                            .into_iter()
-                            .map(|error| error.to_string())
-                            .collect::<Vec<String>>()
-                            .join("\n")
-                    );
-                }
-                Ok(())
+                Ok(failures)
             }
             (Some(_), Some(_)) => anyhow::bail!("Both `content` and `urls` cannot be set."),
             (None, None) => anyhow::bail!("Either `content` or `urls` must be set."),

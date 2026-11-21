@@ -179,18 +179,30 @@ impl Project {
             .map(|(path, mut source)| {
                 let contract_name = solx_utils::ContractName::new(path.clone(), None);
 
-                let source_code = match source.try_resolve() {
-                    Ok(()) => match source.take_content() {
-                        Some(content) => content,
-                        None => {
-                            return (
-                                contract_name,
-                                Err(anyhow::anyhow!("Source content is missing for `{path}`")),
-                            );
-                        }
-                    },
+                let failures = match source.try_resolve() {
+                    Ok(failures) => failures,
                     Err(error) => return (contract_name, Err(error)),
                 };
+                let Some(source_code) = source.take_content() else {
+                    let error = if failures.is_empty() {
+                        anyhow::anyhow!("Source content is missing for `{path}`")
+                    } else {
+                        anyhow::anyhow!(
+                            failures
+                                .into_iter()
+                                .map(|(_, error)| error.to_string())
+                                .collect::<Vec<_>>()
+                                .join("\n")
+                        )
+                    };
+                    return (contract_name, Err(error));
+                };
+                let warnings = failures
+                    .into_iter()
+                    .map(|(url, error)| {
+                        solx_standard_json::OutputError::new_url_diagnostic(&url, &error, true)
+                    })
+                    .collect();
 
                 let metadata = if output_selection.check_selection(
                     path.as_str(),
@@ -227,14 +239,20 @@ impl Project {
                     None,
                 );
 
-                (contract_name, Ok(contract))
+                (contract_name, Ok((contract, warnings)))
             })
-            .collect::<Vec<(solx_utils::ContractName, anyhow::Result<Contract>)>>();
+            .collect::<Vec<(
+                solx_utils::ContractName,
+                anyhow::Result<(Contract, Vec<solx_standard_json::OutputError>)>,
+            )>>();
 
         let mut contracts = BTreeMap::new();
         for (contract_name, result) in results.into_iter() {
             match result {
-                Ok(contract) => {
+                Ok((contract, warnings)) => {
+                    if let Some(output) = output.as_mut() {
+                        output.errors.extend(warnings);
+                    }
                     contracts.insert(contract_name.full_path, contract);
                 }
                 Err(error) => match output.as_mut() {

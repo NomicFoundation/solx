@@ -116,6 +116,27 @@ impl Error {
         Self::new_warning_with_data(None, None, message, None, None)
     }
 
+    /// Reports a failed URL read using the original URL and the resolution outcome.
+    pub fn new_url_diagnostic(url: &str, error: &anyhow::Error, resolved: bool) -> Self {
+        let cause = error.root_cause();
+        let reason = match cause.downcast_ref::<std::io::Error>() {
+            Some(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                "File not found. Searched the following locations: \"\".".to_owned()
+            }
+            _ => cause.to_string(),
+        };
+        let message = format!("Cannot import url (\"{url}\"): {reason}");
+        let mut diagnostic = if resolved {
+            Self::new_warning(&message)
+        } else {
+            let mut diagnostic = Self::new(None, "IOError", None, None, &message, None, None);
+            diagnostic.severity = "error".to_owned();
+            diagnostic
+        };
+        diagnostic.formatted_message = message;
+        diagnostic
+    }
+
     ///
     /// Creates a new simple error with a contract data.
     ///

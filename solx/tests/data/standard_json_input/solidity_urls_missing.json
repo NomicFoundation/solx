@@ -1,0 +1,21 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "tests/data/contracts/solidity/PragmaCaret.sol": {
+      "urls": [
+        "tests/data/contracts/solidity\\missing-source-one.sol",
+        "tests/data/contracts/solidity/missing-source-two.sol"
+      ]
+    }
+  },
+  "settings": {
+    "evmVersion": "cancun",
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi"
+        ]
+      }
+    }
+  }
+}
