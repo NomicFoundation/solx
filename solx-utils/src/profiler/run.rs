@@ -14,6 +14,8 @@ pub struct Run {
     pub start_time: Instant,
     /// Recorded duration.
     pub duration: Option<Duration>,
+    /// The spill area the code emission it times laid out, known only once the code is emitted.
+    pub spill_area_size: Option<u64>,
 }
 
 impl Default for Run {
@@ -21,6 +23,7 @@ impl Default for Run {
         Run {
             start_time: Instant::now(),
             duration: None,
+            spill_area_size: None,
         }
     }
 }

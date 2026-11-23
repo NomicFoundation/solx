@@ -70,7 +70,7 @@ rev = "f68f5ba4f4862cccb560f24b536528f2f7b6221c"
 # LLVM
 [workspace.dependencies.inkwell]
 git = "https://github.com/NomicFoundation/inkwell"
-rev = "59be29127a8bacf4790a882f21186b9c9d7672d4"
+rev = "3bb0854689f2daad79065205e0d52d19a9643ea8"
 default-features = false
 features = [
     "llvm21-1",
