@@ -12,7 +12,6 @@ pub(crate) mod debug_config;
 pub(crate) mod optimizer;
 pub(crate) mod target_machine;
 
-pub use self::codegen::IS_SIZE_FALLBACK;
 pub use self::codegen::build::Build;
 pub use self::codegen::context::Context;
 pub use self::codegen::initialize_target;
