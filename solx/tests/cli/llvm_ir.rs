@@ -167,6 +167,28 @@ fn linker_error() -> anyhow::Result<()> {
 }
 
 #[test]
+fn unsupported_calling_convention() -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let args = &[
+        "--llvm-ir",
+        "--bin",
+        crate::common::contract!("llvm_ir/UnsupportedCallingConvention.ll"),
+    ];
+
+    let result = crate::cli::execute_solx(args)?;
+    // LLVM exits at the call in `f`, before it lowers `g`.
+    result
+        .failure()
+        .stderr(predicate::str::contains(
+            "EVM doesn't support language-specific or target-specific calling conventions yet",
+        ))
+        .stderr(predicate::str::contains("EVM doesn't support non-C calling conventions").not());
+
+    Ok(())
+}
+
+#[test]
 fn excess_mode_standard_json() -> anyhow::Result<()> {
     crate::common::setup()?;
 
