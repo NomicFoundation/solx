@@ -166,6 +166,22 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         }
     }
 
+    /// The types of the places `expression_places` resolves, without resolving them, a blank
+    /// element denoting none.
+    pub fn expression_types(&mut self, node: &Expression) -> Vec<Option<MlirType<'context>>> {
+        match node {
+            Expression::TupleExpression(inner) => inner
+                .items()
+                .iter()
+                .flat_map(|item| match item.expression() {
+                    Some(element) => self.expression_types(&element),
+                    None => vec![None],
+                })
+                .collect(),
+            _ => vec![Some(self.typing(node.get_type()))],
+        }
+    }
+
     /// Emits an expression for its side effects, discarding the values. `new C;` denotes a creation
     /// function rather than performing one, so it evaluates nothing, as does a builtin or a type,
     /// while an uncalled builtin or function member evaluates only its operand; a modifier's `_;`
