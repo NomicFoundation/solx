@@ -163,7 +163,7 @@ impl Call {
                 let signature = scope.contract.function_definition(&function_definition);
                 let parameters = &signature.function_type.parameters;
                 let converted = scope.converted_arguments(&arguments, &parameters[1..]);
-                let operands: Vec<_> = std::iter::once(scope.converted(&receiver, parameters[0]))
+                let operands: Vec<_> = std::iter::once(scope.cleaned(&receiver, parameters[0]))
                     .chain(converted)
                     .collect();
                 Function::call(&signature, &operands, scope)
@@ -797,7 +797,7 @@ impl Call {
         };
         let externalized = scope.contract.source_unit.function_type(&externalized_type);
         let options = Options::new(options, scope);
-        let mut converted = vec![scope.converted(&receiver, externalized.parameters[0])];
+        let mut converted = vec![scope.cleaned(&receiver, externalized.parameters[0])];
         converted
             .extend(scope.external_arguments(arguments, &function.function_type.parameters[1..]));
         let address = scope.library_address(definition);
