@@ -102,7 +102,6 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
 
             if is_constructor {
                 let constructor = scope.segment.constructor();
-                constructor.current = Some(function.node_id());
                 constructor.bind_parameters(function, entry);
             }
 
@@ -143,6 +142,7 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
 
                 if is_most_derived_constructor {
                     scope.state_variable_initializers();
+                    scope.base_constructor_arguments();
                 }
                 if is_constructor {
                     scope.base_constructor_call();
