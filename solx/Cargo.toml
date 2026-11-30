@@ -17,8 +17,8 @@ serde.workspace = true
 serde_json.workspace = true
 semver.workspace = true
 libc = "0.2"
-mimalloc = { git = "https://github.com/microsoft/mimalloc", tag = "v3.6.0", features = ["override"] }
-mimalloc-sys = { git = "https://github.com/microsoft/mimalloc", tag = "v3.6.0" }
+mimalloc = { git = "https://github.com/microsoft/mimalloc", tag = "v3.7.0", features = ["override"] }
+mimalloc-sys = { git = "https://github.com/microsoft/mimalloc", tag = "v3.7.0" }
 
 solx-core = { path = "../solx-core" }
 solx-slang = { path = "../solx-slang" }
