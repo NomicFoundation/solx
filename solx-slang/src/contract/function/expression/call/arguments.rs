@@ -42,6 +42,27 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
             .collect()
     }
 
+    /// Emits each argument in the custom error's parameter order as `external_arguments` does, so a
+    /// reference argument is encoded when the error reverts.
+    pub fn error_arguments(
+        &mut self,
+        arguments: &ArgumentsDeclaration,
+        parameters: &Parameters,
+    ) -> Vec<Value<'context>> {
+        let ordered: Vec<Expression> = match arguments {
+            ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
+            ArgumentsDeclaration::NamedArguments(named) => Self::named_arguments(
+                named,
+                parameters.iter().map(|parameter| parameter.node_id()),
+            ),
+        };
+        let parameter_types: Vec<_> = parameters
+            .iter()
+            .map(|parameter| self.typing(parameter.get_type()))
+            .collect();
+        self.external_arguments(&ordered, &parameter_types)
+    }
+
     /// The positional argument list of a call, each argument evaluated in order.
     pub fn positional_arguments(&mut self, arguments: &[Expression]) -> Vec<Value<'context>> {
         arguments
