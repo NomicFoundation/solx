@@ -40,7 +40,7 @@
 #   disabled = true/false           # Whether to skip this comparison
 
 [build_systems]
-bun = "1.4.4"
+bun = "1.4.5"
 
 [compilers.solc]
 name = "00.solc-0.8.34"
