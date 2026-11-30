@@ -47,7 +47,7 @@ semver = { version = "1.0", features = ["serde"] }
 gimli = "0.34"
 hex = "0.4"
 num = "0.4"
-object = "0.40"
+object = "0.41"
 regex = "1.12"
 glob = "0.3"
 itertools = "0.15"
