@@ -180,10 +180,7 @@ impl SolxTest {
                 return false;
             }
             let case_name = selector_with_case.to_string();
-            if !filters.check_case_path(&case_name) {
-                return false;
-            }
-            true
+            filters.check_case_path(&case_name)
         });
 
         Some(Self {
