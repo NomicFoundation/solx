@@ -233,7 +233,13 @@ fn stack_too_deep_size_fallback() -> anyhow::Result<()> {
         .stdout(predicate::str::contains("bytecode"))
         .stdout(predicate::str::contains("object"))
         .stdout(predicate::str::contains("Stackification failed").not())
-        .stdout(predicate::str::contains("stack too deep").not());
+        .stdout(predicate::str::contains("stack too deep").not())
+        .stdout(predicate::str::is_match(
+            r":runtime/EmitBytecode/M3B3/SpillArea\([1-9]\d*\)",
+        )?)
+        .stdout(predicate::str::is_match(
+            r":runtime/EmitBytecode/MzB3/SpillArea\([1-9]\d*\)",
+        )?);
 
     Ok(())
 }
