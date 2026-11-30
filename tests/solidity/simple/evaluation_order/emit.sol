@@ -22,6 +22,10 @@
 //!     "name": "indexed_storage_shapes",
 //!     "inputs": [ { "method": "indexedStorageShapes", "calldata": [] } ],
 //!     "expected": { "return_data": [], "events": [ { "topics": [ "0x107db26128623483bc0284e69d6afa734ecbb630dcca79fd2f92585cfd42d46e", "0xb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6" ], "values": [ "1" ] }, { "topics": [ "0xd28a0bee7f404df2b98126af4122505d6d96f62ed06b09030508a09027464d29", "0xaf18b2fc0a5bf3a8145d522a115ff0e7208b4bf9aad2dca0a300084b2b8b3f76" ], "values": [ "2" ] }, { "topics": [ "0x4131567e23c0a79b0c4e6091417cf455d3eace7e044c5ab68cb9df5eafdcd993", "0x405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace" ], "values": [ "3" ] } ] }
+//! }, {
+//!     "name": "indexed_enum",
+//!     "inputs": [ { "method": "indexedEnum", "calldata": [] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
 //! } ] }
 
 // SPDX-License-Identifier: MIT
@@ -30,6 +34,7 @@ pragma solidity >=0.8.0;
 
 contract Test {
     struct S { uint256 a; string b; }
+    enum Choice { First, Second }
 
     uint256 order;
     uint256[] array;
@@ -47,6 +52,7 @@ contract Test {
     event Small(uint256 n, uint8[] indexed values);
     event Struct(uint256 n, S indexed value);
     event Nested(uint256 n, uint256[][] indexed values);
+    event Chosen(uint256 indexed value, Choice indexed choice);
 
     function t(uint256 n) internal returns (uint256) {
         order = order * 10 + n;
@@ -66,6 +72,10 @@ contract Test {
     function f() internal returns (uint256) { small.push(255); return 1; }
     function g() internal returns (uint256) { s.b = "x"; return 2; }
     function h() internal returns (uint256) { nested[0].push(3); return 3; }
+
+    function fail() internal pure returns (uint256) {
+        revert("fail");
+    }
 
     function indexedArguments() public returns (uint256) {
         order = 0;
@@ -103,5 +113,13 @@ contract Test {
         emit Small(f(), small);
         emit Struct(g(), s);
         emit Nested(h(), nested);
+    }
+
+    function indexedEnum() public {
+        Choice dirty;
+        assembly {
+            dirty := 2
+        }
+        emit Chosen(fail(), dirty);
     }
 }

@@ -24,7 +24,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
             if parameter.is_indexed() {
                 let parameter_type = self.typing(parameter.get_type());
                 indexed.push(if parameter_type.is_scalar() {
-                    self.converted(argument, parameter_type)
+                    self.cleaned(argument, parameter_type)
                 } else {
                     Value::keccak256(self.expression(argument), self)
                 });
