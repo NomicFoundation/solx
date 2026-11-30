@@ -12,6 +12,9 @@
     },
     "outputSelection": {
       "*": {
+        "": [
+          "benchmarks"
+        ],
         "*": [
           "evm.bytecode.object"
         ]
