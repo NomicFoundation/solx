@@ -39,7 +39,7 @@ pub struct Function {
     pub implemented: bool,
 }
 
-impl From<&FunctionDefinition> for Function {
+impl From<&FunctionDefinition<'_>> for Function {
     /// Reads callable metadata from Slang, including whether the declaration is at file level.
     fn from(function: &FunctionDefinition) -> Self {
         let attributes = function.attributes();
@@ -64,7 +64,7 @@ impl From<&FunctionDefinition> for Function {
     }
 }
 
-impl From<&ModifierDefinition> for Function {
+impl From<&ModifierDefinition<'_>> for Function {
     /// A modifier is internal and never dispatched by selector.
     fn from(modifier: &ModifierDefinition) -> Self {
         let range = modifier.get_text_range();
@@ -80,7 +80,7 @@ impl From<&ModifierDefinition> for Function {
     }
 }
 
-impl From<&StateVariableDefinition> for Function {
+impl From<&StateVariableDefinition<'_>> for Function {
     /// The getter uses the public variable's definition range, and is external.
     fn from(state_variable: &StateVariableDefinition) -> Self {
         let Some(Type::Function(getter)) = state_variable.getter_type() else {

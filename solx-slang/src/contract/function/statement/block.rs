@@ -10,7 +10,7 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// A statement sequence emitted inside its own lexical scope, stopping after a terminator.
-    pub fn statements(&mut self, node: &Statements) {
+    pub fn statements(&mut self, node: &Statements<'context>) {
         self.nested(|scope| {
             for statement in node.iter() {
                 scope.statement(&statement);
@@ -22,12 +22,12 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// A braced block: `{ ... }`.
-    pub fn block(&mut self, node: &Block) {
+    pub fn block(&mut self, node: &Block<'context>) {
         self.statements(&node.statements());
     }
 
     /// An `unchecked { ... }` block.
-    pub fn unchecked_block(&mut self, node: &UncheckedBlock) {
+    pub fn unchecked_block(&mut self, node: &UncheckedBlock<'context>) {
         self.unchecked(|scope| scope.statements(&node.block().statements()));
     }
 }

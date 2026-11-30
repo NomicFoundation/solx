@@ -9,7 +9,7 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// The `revert` statement, plain or with a custom error.
-    pub fn revert_statement(&mut self, node: &RevertStatement) {
+    pub fn revert_statement(&mut self, node: &RevertStatement<'context>) {
         let error = match node.error().resolve_to_definition() {
             None => {
                 self.current_block().revert(None, &[], self);

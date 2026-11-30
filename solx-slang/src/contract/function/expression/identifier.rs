@@ -24,7 +24,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// runtime code loads its linked value (`sol.load_immutable`); a function name materialises the
     /// internal pointer of the function the object runs for it; a library name is
     /// its linked address (`sol.lib_addr`); every other identifier loads from its place.
-    pub fn identifier(&mut self, node: &Identifier) -> Value<'context> {
+    pub fn identifier(&mut self, node: &Identifier<'context>) -> Value<'context> {
         let definition = node.resolve_to_definition();
         if let Some(definition) = &definition
             && let Some((initializer, declared_type)) = Self::constant_definition(definition)
@@ -68,7 +68,9 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// The initializer and declared type of a compile-time constant - a file-level `constant` or a
     /// `constant` state variable - absent for every other definition.
-    pub fn constant_definition(definition: &Definition) -> Option<(Expression, Option<Type>)> {
+    pub fn constant_definition<'unit>(
+        definition: &Definition<'unit>,
+    ) -> Option<(Expression<'unit>, Option<Type<'unit>>)> {
         match definition {
             Definition::Constant(constant) => Some((
                 constant.value().expect("a constant has an initializer"),

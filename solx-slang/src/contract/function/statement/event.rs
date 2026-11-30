@@ -10,7 +10,7 @@ use crate::scope::function::FunctionScope;
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// The `emit` event statement. Indexed reference-typed parameters are not yet hashed into their
     /// topics.
-    pub fn emit_statement(&mut self, node: &EmitStatement) {
+    pub fn emit_statement(&mut self, node: &EmitStatement<'context>) {
         let Some(Definition::Event(event)) = node.event().resolve_to_definition() else {
             unreachable!("emit target resolves to an event definition");
         };

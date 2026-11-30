@@ -13,12 +13,15 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// A variable declaration statement, delegating to its target.
-    pub fn variable_declaration_statement(&mut self, node: &VariableDeclarationStatement) {
+    pub fn variable_declaration_statement(
+        &mut self,
+        node: &VariableDeclarationStatement<'context>,
+    ) {
         self.variable_declaration_target(&node.target());
     }
 
     /// A variable declaration target, single or tuple-destructuring.
-    pub fn variable_declaration_target(&mut self, node: &VariableDeclarationTarget) {
+    pub fn variable_declaration_target(&mut self, node: &VariableDeclarationTarget<'context>) {
         match node {
             VariableDeclarationTarget::SingleTypedDeclaration(inner) => {
                 self.single_typed_declaration(inner)
@@ -31,7 +34,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// A single-typed variable declaration. An explicit initializer is evaluated before the slot is
     /// allocated; an absent one default-initializes the slot to the type's default value.
-    pub fn single_typed_declaration(&mut self, node: &SingleTypedDeclaration) {
+    pub fn single_typed_declaration(&mut self, node: &SingleTypedDeclaration<'context>) {
         let declared_type = self.typing(node.declaration().get_type());
         match node.value() {
             Some(initializer) => {
@@ -51,7 +54,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// A multi-typed variable declaration, destructuring a tuple or a call through `converted_values`,
     /// so a string-literal tuple element folds to its bytes-like constant. A blank slot evaluates its
     /// operand but binds nothing.
-    pub fn multi_typed_declaration(&mut self, node: &MultiTypedDeclaration) {
+    pub fn multi_typed_declaration(&mut self, node: &MultiTypedDeclaration<'context>) {
         let elements = node.elements();
         let targets: Vec<_> = elements
             .iter()

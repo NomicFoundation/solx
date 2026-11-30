@@ -38,11 +38,14 @@ use crate::scope::source_unit::SourceUnitScope;
 /// The one emission kind a function call's callee resolves to, owning both the classification and
 /// the emission of each kind. The variants are mutually exclusive: `from_call` resolves a callee to
 /// exactly one.
-pub enum Call {
+pub enum Call<'context> {
     /// The callee names a struct, so the call builds a struct value from its members.
-    StructConstruction(StructDefinition),
+    StructConstruction(StructDefinition<'context>),
     /// `new C(..)` deploying a contract, its declared constructor ordering and typing the arguments.
-    Creation(ContractDefinition, Option<FunctionDefinition>),
+    Creation(
+        ContractDefinition<'context>,
+        Option<FunctionDefinition<'context>>,
+    ),
     /// `new T[](n)` / `new bytes(n)` allocating a dynamically sized value in memory.
     Allocation,
     /// A one-argument elementary or user-defined-value-type conversion.
@@ -53,40 +56,44 @@ pub enum Call {
     /// `this.x()`), dispatched by the callee's ABI selector. The callee's type is the operand's,
     /// which is where an overload is disambiguated and a decorated callee carries its partial
     /// application.
-    External(MemberAccessExpression, ExternalCallee, FunctionType),
+    External(
+        MemberAccessExpression<'context>,
+        ExternalCallee<'context>,
+        FunctionType<'context>,
+    ),
     /// A qualified call to an externally visible library function (`L.f(x)`), dispatched by
     /// `DELEGATECALL` at the linked library address on the library selector.
-    Library(FunctionDefinition, u32),
+    Library(FunctionDefinition<'context>, u32),
     /// An attached call to an externally visible library function (`x.f(y)`): the receiver leads
     /// the argument list of the same library dispatch.
-    AttachedLibrary(Expression, FunctionDefinition, u32),
+    AttachedLibrary(Expression<'context>, FunctionDefinition<'context>, u32),
     /// A member-access callee (`address.send`, `abi.encode`, `abi.decode`). The member is resolved
     /// at emission, so a member resolving to no built-in or to one not lowered yet is rejected in
     /// one place rather than at both classification and emission.
-    Member(MemberAccessExpression),
+    Member(MemberAccessExpression<'context>),
     /// A bare name: the object runs the most-derived override its hierarchy resolves.
-    Function(FunctionDefinition),
+    Function(FunctionDefinition<'context>),
     /// A `super` member: the nearest implemented override after the contract the keyword is
     /// written in, which it carries.
-    Super(FunctionDefinition, ContractDefinition),
+    Super(FunctionDefinition<'context>, ContractDefinition<'context>),
     /// A name qualified by the contract or library declaring it (`C.f()`), which pins that
     /// function rather than the override the object would resolve.
-    Qualified(FunctionDefinition),
+    Qualified(FunctionDefinition<'context>),
     /// An attached call to a selectorless library or free function: the receiver leads the
     /// argument list of an internal `sol.call`.
-    Attached(Expression, FunctionDefinition),
+    Attached(Expression<'context>, FunctionDefinition<'context>),
     /// A call through a function-typed value, internal or external.
-    FunctionPointer(Expression, FunctionType),
+    FunctionPointer(Expression<'context>, FunctionType<'context>),
 }
 
-impl Call {
+impl<'context> Call<'context> {
     /// The canonical signature ABI-encoding a runtime `require` or `revert` message.
     const ERROR_STRING_SIGNATURE: &'static str = "Error(string)";
 
     /// Classifies and emits `node`, routing each kind to its emission and returning its results in
     /// declaration order; statement-style built-ins yield an empty list.
-    pub fn emit<'context>(
-        node: &FunctionCallExpression,
+    pub fn emit(
+        node: &FunctionCallExpression<'context>,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Vec<Value<'context>> {
         let (callee, options) = Self::callee(node);
@@ -173,8 +180,8 @@ impl Call {
     /// Classifies and emits the call a `try` statement guards, keeping the status the unguarded path
     /// drops and selecting the op's guarded wrapper. A creation carries no status of its own, so one
     /// comes from the address it produced: `CREATE` reports failure by returning zero.
-    pub fn try_call<'context>(
-        node: &FunctionCallExpression,
+    pub fn try_call(
+        node: &FunctionCallExpression<'context>,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> (Value<'context>, Vec<Value<'context>>) {
         let (callee, options) = Self::callee(node);
@@ -254,7 +261,9 @@ impl Call {
     /// The callee under the parentheses and call-option layers wrapping it, and the options those
     /// layers carry. Both nest freely and in either order, so a peel that stops at one of them
     /// leaves the other in a position no emitter admits.
-    pub fn callee(call: &FunctionCallExpression) -> (Expression, Option<CallOptions>) {
+    pub fn callee(
+        call: &FunctionCallExpression<'context>,
+    ) -> (Expression<'context>, Option<CallOptions<'context>>) {
         let mut callee = call.operand();
         let mut options = None;
         loop {
@@ -277,7 +286,7 @@ impl Call {
     }
 
     /// Classifies the call by its callee.
-    fn from_call(call: &FunctionCallExpression, callee: Expression) -> Self {
+    fn from_call(call: &FunctionCallExpression<'context>, callee: Expression<'context>) -> Self {
         if let Some(Definition::Struct(struct_definition)) =
             FunctionScope::resolved_definition(&callee)
         {
@@ -385,7 +394,7 @@ impl Call {
     /// The call's arguments in the callee's declaration order, which is the order the named form
     /// evaluates in. A kind that declares no parameters orders against nothing, so the empty
     /// braces of `f({})` are its only named form.
-    fn arguments(&self, call: &FunctionCallExpression) -> Vec<Expression> {
+    fn arguments(&self, call: &FunctionCallExpression<'context>) -> Vec<Expression<'context>> {
         match call.arguments() {
             ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
             ArgumentsDeclaration::NamedArguments(named) => match self {
@@ -462,10 +471,10 @@ impl Call {
 
     /// Builds the struct value in memory: allocates the call's result type and stores each
     /// argument, converted to its field type, through the field's address.
-    fn struct_construction<'context>(
+    fn struct_construction(
         struct_definition: &StructDefinition,
         call: &FunctionCallExpression,
-        arguments: &[Expression],
+        arguments: &[Expression<'context>],
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Vec<Value<'context>> {
         let struct_address = Place::malloc(scope.typing(call.get_type()), None, scope);
@@ -488,12 +497,12 @@ impl Call {
     /// Deploys a contract, ABI-encoding the constructor arguments after the bytecode it copies.
     /// A creation is an external dispatch in that respect, so a reference-typed argument is
     /// encoded out of the location it already lives in and only a scalar converts.
-    fn creation<'context>(
+    fn creation(
         contract_definition: &ContractDefinition,
         constructor: Option<&FunctionDefinition>,
         call: &FunctionCallExpression,
-        arguments: &[Expression],
-        options: Option<&CallOptions>,
+        arguments: &[Expression<'context>],
+        options: Option<&CallOptions<'context>>,
         is_guarded: bool,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Value<'context> {
@@ -510,7 +519,7 @@ impl Call {
             .unwrap_or_default();
         let converted = scope.external_arguments(arguments, &parameter_types);
         let amount = options.amount(scope);
-        let object = Object::Contract(contract_definition.clone()).identifier();
+        let object = Object::Contract(*contract_definition).identifier();
         let create = if is_guarded {
             Value::create_contract_try
         } else {
@@ -528,9 +537,9 @@ impl Call {
 
     /// Allocates a dynamically sized value in memory. The size reaches `sol.malloc` in its declared
     /// type, which the lowering masks it against, so widening it here would change that cleanup.
-    fn allocation<'context>(
+    fn allocation(
         call: &FunctionCallExpression,
-        arguments: &[Expression],
+        arguments: &[Expression<'context>],
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Value<'context> {
         let result_type = scope.typing(call.get_type());
@@ -544,9 +553,9 @@ impl Call {
 
     /// Converts the conversion's one operand to the call's result type through an explicit `T(x)`
     /// cast.
-    fn type_conversion<'context>(
+    fn type_conversion(
         call: &FunctionCallExpression,
-        arguments: &[Expression],
+        arguments: &[Expression<'context>],
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Value<'context> {
         let operand = arguments
@@ -560,9 +569,9 @@ impl Call {
     ///
     /// A literal `require` message lowers to the string form of `sol.require`; a non-literal message
     /// evaluates at runtime and is ABI-encoded under the `Error(string)` selector via its call form.
-    fn builtin<'context>(
+    fn builtin(
         built_in: BuiltIn,
-        arguments: &[Expression],
+        arguments: &[Expression<'context>],
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Option<Value<'context>> {
         match built_in {
@@ -711,12 +720,12 @@ impl Call {
     /// Bridges the receiver to an address, converts each argument to its declared parameter type,
     /// and dispatches on the callee's ABI selector. Unguarded, the caller drops the status: a failed
     /// call reverts, so only the callee's results reach the expression.
-    fn external<'context>(
-        access: &MemberAccessExpression,
+    fn external(
+        access: &MemberAccessExpression<'context>,
         callee: &ExternalCallee,
         function_type: &FunctionType,
-        arguments: &[Expression],
-        options: Option<&CallOptions>,
+        arguments: &[Expression<'context>],
+        options: Option<&CallOptions<'context>>,
         is_guarded: bool,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> (Value<'context>, Vec<Value<'context>>) {
@@ -742,11 +751,11 @@ impl Call {
     /// Dispatches a qualified library call (`L.f(x)`) by `DELEGATECALL` at the linked library
     /// address on the library selector: the address precedes the arguments, and the externalized
     /// signature types both the callee and the results.
-    fn library<'context>(
+    fn library(
         definition: &FunctionDefinition,
         selector: u32,
-        arguments: &[Expression],
-        options: Option<&CallOptions>,
+        arguments: &[Expression<'context>],
+        options: Option<&CallOptions<'context>>,
         is_guarded: bool,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> (Value<'context>, Vec<Value<'context>>) {
@@ -778,12 +787,12 @@ impl Call {
     /// Dispatches an attached library call (`x.f(y)`): the receiver leads the argument list and
     /// the address follows it, the declared signature types the callee, and the externalized one
     /// the results.
-    fn attached_library<'context>(
-        receiver: Expression,
+    fn attached_library(
+        receiver: Expression<'context>,
         definition: &FunctionDefinition,
         selector: u32,
-        arguments: &[Expression],
-        options: Option<&CallOptions>,
+        arguments: &[Expression<'context>],
+        options: Option<&CallOptions<'context>>,
         is_guarded: bool,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> (Value<'context>, Vec<Value<'context>>) {
@@ -822,7 +831,7 @@ impl Call {
     /// Emits the `sol.ext_call` an external dispatch selects: a library callee carries
     /// `delegate_call, library_call`, while `static_call` and the `try` wrapper are independent
     /// axes.
-    fn external_dispatch<'context>(
+    fn external_dispatch(
         function: &Function<'context>,
         arguments: &[Value<'context>],
         result_types: &[MlirType<'context>],
@@ -856,11 +865,11 @@ impl Call {
     /// `call` rather than from its operands, which is why the full call expression is passed
     /// alongside the arguments. A member resolving to no built-in, or to one not lowered yet, is
     /// the sole unsupported-member-call site.
-    fn member<'context>(
-        access: &MemberAccessExpression,
+    fn member(
+        access: &MemberAccessExpression<'context>,
         call: &FunctionCallExpression,
-        arguments: &[Expression],
-        options: Option<&CallOptions>,
+        arguments: &[Expression<'context>],
+        options: Option<&CallOptions<'context>>,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Vec<Value<'context>> {
         match access.member().resolve_to_built_in() {
@@ -968,7 +977,7 @@ impl Call {
                             .iter()
                             .map(|item| item.expression().expect("slang validates tuple elements"))
                             .collect(),
-                        argument => vec![argument.clone()],
+                        argument => vec![*argument],
                     };
                 let values = scope.external_arguments(&arguments, &parameters);
                 vec![Value::encode(&values, Some(selector), scope)]
@@ -1079,11 +1088,11 @@ impl Call {
     /// A call through a function-typed value. An internal pointer goes through `sol.icall` and takes
     /// its arguments before the callee; an external one is an external call in every respect and
     /// drops its status as one does.
-    fn function_pointer<'context>(
-        callee: &Expression,
+    fn function_pointer(
+        callee: &Expression<'context>,
         function_type: &FunctionType,
-        arguments: &[Expression],
-        options: Option<&CallOptions>,
+        arguments: &[Expression<'context>],
+        options: Option<&CallOptions<'context>>,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> Vec<Value<'context>> {
         match FunctionReferenceKind::from(function_type.call_mode()) {
@@ -1108,11 +1117,11 @@ impl Call {
     /// A call through an external function pointer: the callee, then its options, then the
     /// arguments. The signature comes from the callee's binder type, since a pointer names no
     /// definition to look a registered one up by, and a pointer to a library function delegates.
-    fn external_pointer<'context>(
-        callee: &Expression,
+    fn external_pointer(
+        callee: &Expression<'context>,
         function_type: &FunctionType,
-        arguments: &[Expression],
-        options: Option<&CallOptions>,
+        arguments: &[Expression<'context>],
+        options: Option<&CallOptions<'context>>,
         is_guarded: bool,
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> (Value<'context>, Vec<Value<'context>>) {
@@ -1146,7 +1155,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// push emits, whose type is the element's own place unless it points to one.
     pub fn function_call_place(
         &mut self,
-        node: &FunctionCallExpression,
+        node: &FunctionCallExpression<'context>,
     ) -> (Place<'context>, MlirType<'context>) {
         let slot = Call::emit(node, self)
             .into_iter()
@@ -1165,8 +1174,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// call, its operands evaluate left-first, not in a built-in operator's right-first order.
     pub fn bound_operator(
         &mut self,
-        function_definition: &FunctionDefinition,
-        operands: &[Expression],
+        function_definition: &FunctionDefinition<'context>,
+        operands: &[Expression<'context>],
     ) -> Value<'context> {
         self.call(function_definition, operands)
             .into_iter()
@@ -1178,8 +1187,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// parameter type before `sol.call`.
     fn call(
         &mut self,
-        function_definition: &FunctionDefinition,
-        arguments: &[Expression],
+        function_definition: &FunctionDefinition<'context>,
+        arguments: &[Expression<'context>],
     ) -> Vec<Value<'context>> {
         let signature = self.contract.function_definition(function_definition);
         let converted = self.converted_arguments(arguments, &signature.function_type.parameters);

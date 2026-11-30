@@ -35,7 +35,10 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     ///
     /// The `sol.func` carries the definition's location, and the implicit return of a body that
     /// falls through carries the closing brace's.
-    pub fn function_definition(&mut self, function: &FunctionDefinition) -> Function<'context> {
+    pub fn function_definition(
+        &mut self,
+        function: &FunctionDefinition<'context>,
+    ) -> Function<'context> {
         if !self.defined_functions.insert(function.node_id()) {
             return self.source_unit.function_signature(function);
         }
@@ -169,7 +172,10 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
 
     /// Defines a modifier's `sol.modifier` in the contract body at its first naming, binding its
     /// parameters into a fresh frame. `sol-inline-modifiers` later expands its `sol.placeholder`.
-    pub fn modifier_definition(&mut self, modifier: &ModifierDefinition) -> Function<'context> {
+    pub fn modifier_definition(
+        &mut self,
+        modifier: &ModifierDefinition<'context>,
+    ) -> Function<'context> {
         if !self.defined_functions.insert(modifier.node_id()) {
             return self.source_unit.modifier_signature(modifier);
         }
@@ -223,7 +229,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// later expands each modifier's `sol.placeholder` into the next modifier, and the last
     /// one's into this function's body. An entry naming a base is a base-constructor call,
     /// which the constructor chain consumes.
-    pub fn modifier_invocations(&mut self, node: &ModifierInvocations) {
+    pub fn modifier_invocations(&mut self, node: &ModifierInvocations<'context>) {
         for invocation in node.iter() {
             let Some(definition) = self.contract.invoked_modifier(&invocation) else {
                 continue;

@@ -38,7 +38,7 @@ pub struct ContractScope<'source_unit, 'context> {
     /// The `sol.contract` the members are declared and defined into.
     pub contract: Contract<'context>,
     /// The object being emitted, whose linearisation resolves the references its bodies make.
-    pub object: &'source_unit Object,
+    pub object: &'source_unit Object<'context>,
     /// The segment being emitted: the deploy code, which runs the constructor, or the runtime
     /// code, which dispatches calls.
     pub segment: Segment<'source_unit, 'context>,
@@ -57,7 +57,7 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     pub fn new(
         source_unit: &'source_unit mut SourceUnitScope<'context>,
         contract: Contract<'context>,
-        object: &'source_unit Object,
+        object: &'source_unit Object<'context>,
         storage_slots: &'source_unit HashMap<NodeId, StorageSlot>,
         function_identifiers: &'source_unit mut HashMap<NodeId, NonZeroU64>,
         segment: Segment<'source_unit, 'context>,
@@ -94,7 +94,11 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     /// Runs `emit` with the location cursor on `node`'s first byte, so the ops it emits carry it,
     /// and restores the enclosing cursor afterwards. The node's source range is read only when the
     /// segment requested debug info.
-    pub fn at_node<R>(&mut self, node: &impl NodeLocation, emit: impl FnOnce(&mut Self) -> R) -> R {
+    pub fn at_node<'unit, R>(
+        &mut self,
+        node: &impl NodeLocation<'unit>,
+        emit: impl FnOnce(&mut Self) -> R,
+    ) -> R {
         let location = self.source_unit.debug_locations.location(node);
         let enclosing = std::mem::replace(&mut self.source_unit.mlir.current_location, location);
         let result = emit(self);
@@ -104,16 +108,19 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
 
     /// The function a bare name runs in this object: the most-derived override of its hierarchy,
     /// or the function itself when it is free or a library's, which nothing overrides.
-    pub fn virtual_function(&self, function: &FunctionDefinition) -> FunctionDefinition {
+    pub fn virtual_function(
+        &self,
+        function: &FunctionDefinition<'context>,
+    ) -> FunctionDefinition<'context> {
         let Object::Contract(node) = &self.object else {
-            return function.clone();
+            return *function;
         };
         match node.resolve_virtual(function) {
             Some(VirtualTarget::Function(function)) => function,
             Some(VirtualTarget::Getter(_)) => {
                 unreachable!("a getter overrides an external function, which no bare name calls")
             }
-            None => function.clone(),
+            None => *function,
         }
     }
 
@@ -121,9 +128,9 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     /// `enclosing_contract` in its linearisation, which only a contract has.
     pub fn super_function(
         &self,
-        function: &FunctionDefinition,
-        enclosing_contract: &ContractDefinition,
-    ) -> FunctionDefinition {
+        function: &FunctionDefinition<'context>,
+        enclosing_contract: &ContractDefinition<'context>,
+    ) -> FunctionDefinition<'context> {
         let Object::Contract(node) = &self.object else {
             unreachable!("`super` is written in a contract alone");
         };
@@ -136,7 +143,10 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     /// the most-derived override for a bare name, the declaration for a qualified one. A
     /// library's modifier, which that dispatch does not cover and nothing overrides, is the
     /// declaration.
-    pub fn invoked_modifier(&self, invocation: &ModifierInvocation) -> Option<ModifierDefinition> {
+    pub fn invoked_modifier(
+        &self,
+        invocation: &ModifierInvocation<'context>,
+    ) -> Option<ModifierDefinition<'context>> {
         let declaration = match invocation.name().resolve_to_definition() {
             Some(Definition::Modifier(declaration)) => declaration,
             Some(Definition::Contract(_) | Definition::Interface(_)) => return None,

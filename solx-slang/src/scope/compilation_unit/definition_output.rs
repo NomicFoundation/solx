@@ -16,9 +16,9 @@ use crate::debug_locations::resolver::Resolver;
 use crate::error::Error;
 
 /// One definition's share of the standard-JSON output.
-pub struct DefinitionOutput {
+pub struct DefinitionOutput<'unit> {
     /// The member declaring the definition, which locates it.
-    pub member: SourceUnitMember,
+    pub member: SourceUnitMember<'unit>,
     /// The definition's name, which keys its contract.
     pub name: String,
     /// The definition's contract, or the output Slang cannot compute.
@@ -27,10 +27,10 @@ pub struct DefinitionOutput {
     pub benchmarks: Vec<(String, u64)>,
 }
 
-impl DefinitionOutput {
+impl<'unit> DefinitionOutput<'unit> {
     /// The share of the definition `member` declares under `name`.
     pub fn new(
-        member: SourceUnitMember,
+        member: SourceUnitMember<'unit>,
         name: String,
         contract: Result<Contract, Error>,
         benchmarks: Vec<(String, u64)>,

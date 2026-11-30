@@ -16,7 +16,7 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// `a == b` and `a != b`, the operands converted to the type the binder reconciles them to.
-    pub fn equality(&mut self, node: &EqualityExpression) -> Value<'context> {
+    pub fn equality(&mut self, node: &EqualityExpression<'context>) -> Value<'context> {
         if let Some(function) = node.resolve_operator_to_function() {
             return self.bound_operator(&function, &[node.left_operand(), node.right_operand()]);
         }
@@ -34,7 +34,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// `a < b`, `a <= b`, `a > b`, and `a >= b`, the operands converted to the type the binder
     /// reconciles them to.
-    pub fn inequality(&mut self, node: &InequalityExpression) -> Value<'context> {
+    pub fn inequality(&mut self, node: &InequalityExpression<'context>) -> Value<'context> {
         if let Some(function) = node.resolve_operator_to_function() {
             return self.bound_operator(&function, &[node.left_operand(), node.right_operand()]);
         }

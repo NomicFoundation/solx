@@ -108,7 +108,7 @@ impl<'context> SourceUnitScope<'context> {
     /// keeps it.
     fn object_definition(
         &mut self,
-        object: &Object,
+        object: &Object<'context>,
         storage_slots: &HashMap<NodeId, StorageSlot>,
         function_identifiers: &mut HashMap<NodeId, NonZeroU64>,
         segment: Segment<'_, 'context>,
@@ -144,7 +144,7 @@ impl<'context> SourceUnitScope<'context> {
     /// Returns an error if module finalization fails.
     fn object_segment(
         melior: &'context melior::Context,
-        object: &Object,
+        object: &Object<'context>,
         storage_slots: &HashMap<NodeId, StorageSlot>,
         function_identifiers: &mut HashMap<NodeId, NonZeroU64>,
         segment: Segment<'_, 'context>,
@@ -152,7 +152,7 @@ impl<'context> SourceUnitScope<'context> {
         revert_strings: RevertStrings,
         emit_debug_info: bool,
         capture_mlir: bool,
-        sources: &BTreeMap<String, solx_standard_json::InputSource>,
+        sources: &'context BTreeMap<String, solx_standard_json::InputSource>,
         pass_timing: bool,
         profiler: &mut Profiler,
     ) -> anyhow::Result<SegmentOutput> {

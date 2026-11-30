@@ -19,11 +19,11 @@ use crate::scope::function::FunctionScope;
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// Emits each argument in the definition's parameter order, converted to and paired with its
     /// parameter.
-    pub fn arguments_declaration(
+    pub fn arguments_declaration<'unit>(
         &mut self,
-        arguments: &ArgumentsDeclaration,
-        parameters: &Parameters,
-    ) -> Vec<(Parameter, Value<'context>)> {
+        arguments: &ArgumentsDeclaration<'context>,
+        parameters: &Parameters<'unit>,
+    ) -> Vec<(Parameter<'unit>, Value<'context>)> {
         let ordered: Vec<Expression> = match arguments {
             ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
             ArgumentsDeclaration::NamedArguments(named) => Self::named_arguments(
@@ -43,7 +43,10 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The positional argument list of a call, each argument evaluated in order.
-    pub fn positional_arguments(&mut self, arguments: &[Expression]) -> Vec<Value<'context>> {
+    pub fn positional_arguments(
+        &mut self,
+        arguments: &[Expression<'context>],
+    ) -> Vec<Value<'context>> {
         arguments
             .iter()
             .map(|argument| self.expression(argument))
@@ -53,7 +56,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// A call's arguments, each converted to the parameter type it is passed as.
     pub fn converted_arguments(
         &mut self,
-        arguments: &[Expression],
+        arguments: &[Expression<'context>],
         parameters: &[MlirType<'context>],
     ) -> Vec<Value<'context>> {
         arguments
@@ -68,7 +71,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// it already lives in, so only a scalar converts to its parameter type.
     pub fn external_arguments(
         &mut self,
-        arguments: &[Expression],
+        arguments: &[Expression<'context>],
         parameters: &[MlirType<'context>],
     ) -> Vec<Value<'context>> {
         arguments
@@ -86,11 +89,11 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// The named argument list of a call, reordered into the targets' declaration order through
     /// the label bindings slang resolves.
-    pub fn named_arguments(
-        named: &NamedArguments,
+    pub fn named_arguments<'unit>(
+        named: &NamedArguments<'unit>,
         targets: impl Iterator<Item = NodeId>,
-    ) -> Vec<Expression> {
-        let mut by_target: HashMap<NodeId, Expression> = named
+    ) -> Vec<Expression<'unit>> {
+        let mut by_target: HashMap<NodeId, Expression<'unit>> = named
             .iter()
             .map(|argument| {
                 (

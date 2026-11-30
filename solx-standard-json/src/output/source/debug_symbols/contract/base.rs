@@ -15,7 +15,7 @@ pub struct Base {
     pub name: String,
 }
 
-impl From<&ContractBase> for Base {
+impl From<&ContractBase<'_>> for Base {
     /// Uses the definition's source path to identify bases across files.
     fn from(base: &ContractBase) -> Self {
         match base {

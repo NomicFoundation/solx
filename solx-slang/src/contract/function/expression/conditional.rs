@@ -15,7 +15,10 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// The ternary conditional operator, lowered to a branch on the condition so only the selected
     /// arm runs. Each arm stores its element values into per-element stack slots, one for a scalar
     /// result and one per element for a tuple, loaded after the merge.
-    pub fn conditional_values(&mut self, node: &ConditionalExpression) -> Vec<Value<'context>> {
+    pub fn conditional_values(
+        &mut self,
+        node: &ConditionalExpression<'context>,
+    ) -> Vec<Value<'context>> {
         let element_types: Vec<Type<'context>> = match node
             .get_type()
             .expect("slang types every conditional expression")
@@ -23,7 +26,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
             SlangType::Tuple(tuple_type) => tuple_type
                 .types()
                 .iter()
-                .map(|element_type| self.typing(Some(element_type.clone())))
+                .map(|element_type| self.typing(Some(*element_type)))
                 .collect(),
             scalar => vec![self.typing(Some(scalar))],
         };
@@ -55,7 +58,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The ternary in single-value position: its sole value.
-    pub fn conditional(&mut self, node: &ConditionalExpression) -> Value<'context> {
+    pub fn conditional(&mut self, node: &ConditionalExpression<'context>) -> Value<'context> {
         self.conditional_values(node)
             .pop()
             .expect("a conditional yields at least one value")
@@ -63,7 +66,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// The ternary in statement position, its selected arm run for side effects. Void arms carry no
     /// result type, so this cannot go through `conditional_values`.
-    pub fn conditional_effect(&mut self, node: &ConditionalExpression) {
+    pub fn conditional_effect(&mut self, node: &ConditionalExpression<'context>) {
         let condition = self.expression(&node.operand()).is_nonzero(self);
         let (then_block, else_block) = self.current_block().branch_with_else(condition, self);
         self.region(then_block, |scope| {

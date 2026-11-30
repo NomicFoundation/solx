@@ -35,7 +35,7 @@ pub struct Contract {
     pub functions: Vec<Function>,
 }
 
-impl From<&ContractDefinition> for Contract {
+impl From<&ContractDefinition<'_>> for Contract {
     /// Includes the contract's own members and Slang's C3 linearisation.
     fn from(contract: &ContractDefinition) -> Self {
         let range = contract.get_text_range();
@@ -50,7 +50,7 @@ impl From<&ContractDefinition> for Contract {
     }
 }
 
-impl From<&InterfaceDefinition> for Contract {
+impl From<&InterfaceDefinition<'_>> for Contract {
     /// Includes the interface's own members and Slang's C3 linearisation.
     fn from(interface: &InterfaceDefinition) -> Self {
         let range = interface.get_text_range();
@@ -71,7 +71,7 @@ impl From<&InterfaceDefinition> for Contract {
     }
 }
 
-impl From<&LibraryDefinition> for Contract {
+impl From<&LibraryDefinition<'_>> for Contract {
     /// Includes the library's own members.
     fn from(library: &LibraryDefinition) -> Self {
         let range = library.get_text_range();
@@ -88,7 +88,7 @@ impl From<&LibraryDefinition> for Contract {
 
 impl Contract {
     /// Preserves declaration order across functions, modifiers and public variable getters.
-    fn own_functions(members: impl Iterator<Item = ContractMember>) -> Vec<Function> {
+    fn own_functions<'a>(members: impl Iterator<Item = ContractMember<'a>>) -> Vec<Function> {
         members
             .filter_map(|member| match member {
                 ContractMember::FunctionDefinition(function) => Some(Function::from(&function)),

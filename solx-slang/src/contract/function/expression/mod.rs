@@ -36,7 +36,7 @@ use self::call::Call;
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// Lowers an expression to its single MLIR value, routing each kind to its lowering. An
     /// expression the binder folded to an integer constant materializes it directly.
-    pub fn expression(&mut self, node: &Expression) -> Value<'context> {
+    pub fn expression(&mut self, node: &Expression<'context>) -> Value<'context> {
         self.at_node(node, |scope| {
             let slang_type = node.get_type();
             if let Some(Type::Literal(literal_type)) = &slang_type
@@ -104,7 +104,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// Lowers an expression that occupies a multi-value position: a tuple yields its elements, a
     /// call its result list, and any other expression its single value.
-    pub fn expression_values(&mut self, node: &Expression) -> Vec<Value<'context>> {
+    pub fn expression_values(&mut self, node: &Expression<'context>) -> Vec<Value<'context>> {
         match node {
             Expression::TupleExpression(inner) => self.tuple_values(inner),
             Expression::FunctionCallExpression(inner)
@@ -133,7 +133,10 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// with its element MLIR type, serving both the read path and the assignment lvalue path. A
     /// parenthesized place is a single-element tuple, peeled here; a multi-element tuple denotes
     /// several places, resolved by `expression_places`.
-    pub fn expression_place(&mut self, node: &Expression) -> (Place<'context>, MlirType<'context>) {
+    pub fn expression_place(
+        &mut self,
+        node: &Expression<'context>,
+    ) -> (Place<'context>, MlirType<'context>) {
         let node = &node.unwrap_singleton_tuple();
         match node {
             Expression::Identifier(inner) => self.identifier_place(inner),
@@ -158,7 +161,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// expression its single place. The place-side sibling of `expression_values`.
     pub fn expression_places(
         &mut self,
-        node: &Expression,
+        node: &Expression<'context>,
     ) -> Vec<Option<(Place<'context>, MlirType<'context>)>> {
         match node {
             Expression::TupleExpression(inner) => self.tuple_places(inner),
@@ -170,7 +173,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// function rather than performing one, so it evaluates nothing, as does a builtin or a type,
     /// while an uncalled builtin or function member evaluates only its operand; a modifier's `_;`
     /// is the placeholder the modified body expands at.
-    pub fn expression_effect(&mut self, node: &Expression) {
+    pub fn expression_effect(&mut self, node: &Expression<'context>) {
         match node {
             Expression::FunctionCallExpression(call) => {
                 self.at_node(node, |scope| Call::emit(call, scope));
@@ -274,7 +277,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// reinterpreted.
     pub fn converted(
         &mut self,
-        expression: &Expression,
+        expression: &Expression<'context>,
         target_type: MlirType<'context>,
     ) -> Value<'context> {
         if let Expression::StringExpression(literal) = expression.unwrap_singleton_tuple()
@@ -290,8 +293,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     pub fn converted_operands(
         &mut self,
         slang_type: Option<Type>,
-        left: &Expression,
-        right: &Expression,
+        left: &Expression<'context>,
+        right: &Expression<'context>,
     ) -> (Value<'context>, Value<'context>) {
         let result_type = self.typing(slang_type);
         let right = self.converted(right, result_type);
@@ -305,7 +308,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// its value through, for a blank destructuring slot.
     pub fn converted_values(
         &mut self,
-        node: &Expression,
+        node: &Expression<'context>,
         targets: &[Option<MlirType<'context>>],
     ) -> Vec<Value<'context>> {
         match node {
@@ -334,7 +337,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The definition a bare (`E`) or namespace-qualified (`Lib.E`) name resolves to.
-    pub fn resolved_definition(expression: &Expression) -> Option<Definition> {
+    pub fn resolved_definition<'unit>(expression: &Expression<'unit>) -> Option<Definition<'unit>> {
         match expression.unwrap_singleton_tuple() {
             Expression::Identifier(identifier) => identifier.resolve_to_definition(),
             Expression::MemberAccessExpression(access) => access.member().resolve_to_definition(),

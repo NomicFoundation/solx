@@ -28,7 +28,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// externally visible function reached through a contract instance or `this` is the pointer
     /// dispatching it, and one reached through its library the pointer at the library's linked
     /// address; every other member access is an environment or EVM intrinsic.
-    pub fn member_access(&mut self, node: &MemberAccessExpression) -> Value<'context> {
+    pub fn member_access(&mut self, node: &MemberAccessExpression<'context>) -> Value<'context> {
         let operand = node.operand();
 
         if matches!(
@@ -229,7 +229,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// contract-qualified state variable (`C.x`) is the variable's own place.
     pub fn member_access_place(
         &mut self,
-        node: &MemberAccessExpression,
+        node: &MemberAccessExpression<'context>,
     ) -> (Place<'context>, MlirType<'context>) {
         let base = node.operand();
         if Self::is_qualified_member(&base, &node.member()) {
@@ -261,7 +261,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// The ABI selector `.selector` yields: an operand naming a function or a public state
     /// variable folds to its selector constant, while a pointer value carries its own.
-    pub fn external_selector(&mut self, operand: &Expression) -> Value<'context> {
+    pub fn external_selector(&mut self, operand: &Expression<'context>) -> Value<'context> {
         let operand = &operand.unwrap_singleton_tuple();
         if let Expression::MemberAccessExpression(access) = operand
             && let Some(callee) = access
@@ -282,7 +282,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The contract a `super` operand resolves after: the one the keyword is written in.
-    pub fn super_contract(operand: &Expression) -> Option<ContractDefinition> {
+    pub fn super_contract<'unit>(operand: &Expression<'unit>) -> Option<ContractDefinition<'unit>> {
         match operand.unwrap_singleton_tuple() {
             Expression::SuperKeyword(keyword) => Some(
                 keyword
@@ -317,7 +317,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The definition `type(X)` names.
-    fn meta_type_definition(operand: &Expression) -> Definition {
+    fn meta_type_definition<'unit>(operand: &Expression<'unit>) -> Definition<'unit> {
         let Expression::TypeExpression(type_expression) = operand.unwrap_singleton_tuple() else {
             unreachable!("the type built-ins decorate a `type(..)` expression");
         };

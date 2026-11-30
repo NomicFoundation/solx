@@ -14,7 +14,7 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// `b[i]` on fixed bytes indexes the word directly; everything else loads from its place.
-    pub fn index_access(&mut self, node: &IndexAccessExpression) -> Value<'context> {
+    pub fn index_access(&mut self, node: &IndexAccessExpression<'context>) -> Value<'context> {
         if node.is_slice() {
             return self.index_slice(node);
         }
@@ -38,7 +38,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// The address yielded by `a[i]` / `m[k]` together with the element MLIR type.
     pub fn index_access_place(
         &mut self,
-        node: &IndexAccessExpression,
+        node: &IndexAccessExpression<'context>,
     ) -> (Place<'context>, MlirType<'context>) {
         let base = node.operand();
         let base_type = base
@@ -84,7 +84,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// `a[start:end]` on a calldata array or `bytes`, defaulting an omitted `start` to zero and an
     /// omitted `end` to the length.
-    fn index_slice(&mut self, node: &IndexAccessExpression) -> Value<'context> {
+    fn index_slice(&mut self, node: &IndexAccessExpression<'context>) -> Value<'context> {
         let base = self.expression(&node.operand());
         let start = match node.start() {
             Some(start) => self.expression(&start),

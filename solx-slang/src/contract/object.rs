@@ -21,16 +21,16 @@ use crate::error::Error;
 
 /// The deployable object a module emits, each variant carrying the definition its kind
 /// dispatches from.
-pub enum Object {
+pub enum Object<'unit> {
     /// A contract: storage, a constructor, selector dispatch.
-    Contract(ContractDefinition),
+    Contract(ContractDefinition<'unit>),
     /// A library: no storage, no constructor, `DELEGATECALL` dispatch.
-    Library(LibraryDefinition),
+    Library(LibraryDefinition<'unit>),
 }
 
-impl Object {
+impl<'unit> Object<'unit> {
     /// Classifies the definition a name resolves to, admitting the two that deploy an object.
-    pub fn from_definition(definition: Definition) -> Option<Self> {
+    pub fn from_definition(definition: Definition<'unit>) -> Option<Self> {
         match definition {
             Definition::Contract(contract) => Some(Self::Contract(contract)),
             Definition::Library(library) => Some(Self::Library(library)),
@@ -39,7 +39,7 @@ impl Object {
     }
 
     /// The object's name.
-    pub fn name(&self) -> Identifier {
+    pub fn name(&self) -> Identifier<'unit> {
         match self {
             Self::Contract(node) => node.name(),
             Self::Library(node) => node.name(),
@@ -47,7 +47,7 @@ impl Object {
     }
 
     /// The file that declares the object.
-    pub fn file_id(&self) -> &FileId {
+    pub fn file_id(&self) -> &'unit FileId {
         match self {
             Self::Contract(node) => node.get_file_id(),
             Self::Library(node) => node.get_file_id(),
@@ -86,7 +86,7 @@ impl Object {
     fn dependencies(
         code_identifier: String,
         runtime_identifier: Option<String>,
-        definitions: Vec<Definition>,
+        definitions: Vec<Definition<'unit>>,
     ) -> solx_utils::Dependencies {
         let dependencies = definitions.into_iter().map(|definition| {
             Self::from_definition(definition)
@@ -116,7 +116,7 @@ impl Object {
 
     /// The contracts of the object's linearisation, itself first: an interface base declares
     /// nothing an object runs, and a library is in no linearisation.
-    pub fn contracts(&self) -> Vec<ContractDefinition> {
+    pub fn contracts(&self) -> Vec<ContractDefinition<'unit>> {
         match self {
             Self::Contract(node) => node
                 .linearised_bases()
@@ -133,7 +133,9 @@ impl Object {
     /// The functions the runtime code dispatches to, `receive` and `fallback` among them: a
     /// contract's over its hierarchy after resolving overrides and getter shadowing, a library's
     /// own.
-    pub fn externally_visible_functions(&self) -> impl Iterator<Item = FunctionDefinition> + use<> {
+    pub fn externally_visible_functions(
+        &self,
+    ) -> impl Iterator<Item = FunctionDefinition<'unit>> + use<'unit> {
         match self {
             Self::Contract(node) => node.linearised_functions(),
             Self::Library(node) => node.functions(),
@@ -151,7 +153,7 @@ impl Object {
     }
 
     /// The state variables the object declares over its hierarchy, in storage order.
-    pub fn state_variables(&self) -> Vec<StateVariableDefinition> {
+    pub fn state_variables(&self) -> Vec<StateVariableDefinition<'unit>> {
         match self {
             Self::Contract(node) => node.linearised_state_variables(),
             Self::Library(node) => node.state_variables(),

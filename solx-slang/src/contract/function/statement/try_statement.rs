@@ -15,7 +15,7 @@ use crate::scope::function::FunctionScope;
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// The `try`/`catch` statement: the guarded call's status branches into one region per declared
     /// clause, the returns binding the call's results in the success region.
-    pub fn try_statement(&mut self, node: &TryStatement) {
+    pub fn try_statement(&mut self, node: &TryStatement<'context>) {
         let Expression::FunctionCallExpression(call) = node.expression() else {
             unimplemented!("a `try` statement guards a call");
         };
@@ -71,7 +71,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// A catch clause's body, its declared parameter bound from the region's block argument.
-    fn catch_clause(&mut self, node: &CatchClause) {
+    fn catch_clause(&mut self, node: &CatchClause<'context>) {
         if let Some(parameters) = node.parameters()
             && let Some(parameter) = parameters.iter().next()
             && let Some(name) = parameter.name()

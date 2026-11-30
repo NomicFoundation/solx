@@ -35,6 +35,6 @@ impl Ranges {
     }
 }
 
-impl Visitor for Ranges {
+impl<'a> Visitor<'a> for Ranges {
     ast::visitor::impl_nonterminal_visitor_hooks!(enter = record);
 }

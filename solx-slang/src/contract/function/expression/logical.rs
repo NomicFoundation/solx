@@ -15,7 +15,7 @@ use crate::scope::function::FunctionScope;
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// `a && b`: `false` unless `a` holds, so the result is initialized `false` and `b` is evaluated
     /// in the then-arm, the else-arm keeping the initializer.
-    pub fn and(&mut self, node: &AndExpression) -> Value<'context> {
+    pub fn and(&mut self, node: &AndExpression<'context>) -> Value<'context> {
         let condition = self.expression(&node.left_operand()).is_nonzero(self);
         self.branch_value(
             condition,
@@ -29,7 +29,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// `a || b`: `a` itself is the result when it holds, so the result is initialized with the left
     /// operand's truthiness and `b` is evaluated in the else-arm, the then-arm keeping the
     /// initializer.
-    pub fn or(&mut self, node: &OrExpression) -> Value<'context> {
+    pub fn or(&mut self, node: &OrExpression<'context>) -> Value<'context> {
         let condition = self.expression(&node.left_operand()).is_nonzero(self);
         self.branch_value(
             condition,

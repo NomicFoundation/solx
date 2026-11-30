@@ -11,7 +11,7 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// An array literal, its elements converted to the declared element type.
-    pub fn array(&mut self, node: &ArrayExpression) -> Value<'context> {
+    pub fn array(&mut self, node: &ArrayExpression<'context>) -> Value<'context> {
         let result_slang_type = node.get_type().expect("slang types every array literal");
         let element_slang_type = match &result_slang_type {
             Type::FixedSizeArray(fixed_array_type) => fixed_array_type.element_type(),

@@ -84,16 +84,20 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// Runs `emit` with the location cursor on `node`'s first byte, so the ops it emits carry it,
     /// and restores the enclosing cursor afterwards. The node's source range is read only when the
     /// segment requested debug info.
-    pub fn at_node<R>(&mut self, node: &impl NodeLocation, emit: impl FnOnce(&mut Self) -> R) -> R {
+    pub fn at_node<'unit, R>(
+        &mut self,
+        node: &impl NodeLocation<'unit>,
+        emit: impl FnOnce(&mut Self) -> R,
+    ) -> R {
         let location = self.contract.source_unit.debug_locations.location(node);
         self.at(location, emit)
     }
 
     /// Like [`Self::at_node`], with the location cursor on `node`'s last byte: the closing brace of
     /// a body, where the implicit return of one that falls through belongs.
-    pub fn at_node_end<R>(
+    pub fn at_node_end<'unit, R>(
         &mut self,
-        node: &impl NodeLocation,
+        node: &impl NodeLocation<'unit>,
         emit: impl FnOnce(&mut Self) -> R,
     ) -> R {
         let location = self.contract.source_unit.debug_locations.location_end(node);

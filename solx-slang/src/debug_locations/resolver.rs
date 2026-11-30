@@ -46,20 +46,20 @@ impl<'context> Resolver<'context> {
     }
 
     /// The MLIR location of `node`'s first byte.
-    pub fn location(&mut self, node: &impl NodeLocation) -> Location<'context> {
+    pub fn location<'unit>(&mut self, node: &impl NodeLocation<'unit>) -> Location<'context> {
         let (file_id, bytes) = Self::source_range(node);
         self.location_in(file_id, bytes.start)
     }
 
     /// The MLIR location of `node`'s last byte.
-    pub fn location_end(&mut self, node: &impl NodeLocation) -> Location<'context> {
+    pub fn location_end<'unit>(&mut self, node: &impl NodeLocation<'unit>) -> Location<'context> {
         let (file_id, bytes) = Self::source_range(node);
         self.location_in(file_id, bytes.end - 1)
     }
 
     /// The source and byte range of `node`. Slang gives both to every node other than an empty
     /// collection or a variant without source text, and the lowering takes no position from those.
-    pub fn source_range(node: &impl NodeLocation) -> (&FileId, Range<usize>) {
+    pub fn source_range<'unit>(node: &impl NodeLocation<'unit>) -> (&'unit FileId, Range<usize>) {
         (
             node.calculate_file_id()
                 .expect("slang locates every node the lowering takes a position from"),

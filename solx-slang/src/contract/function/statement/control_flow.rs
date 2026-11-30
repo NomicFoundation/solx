@@ -18,7 +18,7 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// The `if`/`else` statement.
-    pub fn if_statement(&mut self, node: &IfStatement) {
+    pub fn if_statement(&mut self, node: &IfStatement<'context>) {
         let condition = self.expression(&node.condition()).is_nonzero(self);
         let then_block = match node.else_branch() {
             Some(else_statement) => {
@@ -33,21 +33,21 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The `while` statement.
-    pub fn while_statement(&mut self, node: &WhileStatement) {
+    pub fn while_statement(&mut self, node: &WhileStatement<'context>) {
         let (condition_block, body_block) = self.current_block().while_loop(self);
         self.condition_region(condition_block, |scope| scope.expression(&node.condition()));
         self.region(body_block, |scope| scope.statement(&node.body()));
     }
 
     /// The `do`/`while` statement.
-    pub fn do_while_statement(&mut self, node: &DoWhileStatement) {
+    pub fn do_while_statement(&mut self, node: &DoWhileStatement<'context>) {
         let (body_block, condition_block) = self.current_block().do_while(self);
         self.region(body_block, |scope| scope.statement(&node.body()));
         self.condition_region(condition_block, |scope| scope.expression(&node.condition()));
     }
 
     /// The `for` statement.
-    pub fn for_statement(&mut self, node: &ForStatement) {
+    pub fn for_statement(&mut self, node: &ForStatement<'context>) {
         self.nested(|scope| {
             scope.for_statement_initialization(&node.initialization());
             let (condition_block, body_block, step_block) = scope.current_block().for_loop(scope);
@@ -67,7 +67,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The `for` statement's initialization clause, at its own location.
-    pub fn for_statement_initialization(&mut self, node: &ForStatementInitialization) {
+    pub fn for_statement_initialization(&mut self, node: &ForStatementInitialization<'context>) {
         match node {
             ForStatementInitialization::VariableDeclarationStatement(inner) => {
                 self.at_node(inner, |scope| scope.variable_declaration_statement(inner))
@@ -96,7 +96,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     ///
     /// In a void function, such as `return (ok, ) = a.call("");`, the expression runs only for
     /// its effect.
-    pub fn return_statement(&mut self, node: &ReturnStatement) {
+    pub fn return_statement(&mut self, node: &ReturnStatement<'context>) {
         let values = match node.expression() {
             Some(expression) if !self.return_types.is_empty() => {
                 let targets: Vec<_> = self.return_types.iter().copied().map(Some).collect();

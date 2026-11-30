@@ -18,7 +18,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// its lowering. The ops a statement emits carry its location, except an expression statement
     /// and a block, checked or unchecked, which emit no op of their own: each belongs to a node
     /// within.
-    pub fn statement(&mut self, node: &Statement) {
+    pub fn statement(&mut self, node: &Statement<'context>) {
         match node {
             Statement::VariableDeclarationStatement(inner) => {
                 self.at_node(inner, |scope| scope.variable_declaration_statement(inner))

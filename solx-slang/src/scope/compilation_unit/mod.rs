@@ -51,7 +51,7 @@ pub struct CompilationUnitScope<'input> {
     pub metadata_settings: serde_json::Map<String, serde_json::Value>,
 }
 
-impl CompilationUnitScope<'_> {
+impl<'input> CompilationUnitScope<'input> {
     /// The metadata settings of `input_settings` that change what the frontend produces, with the
     /// EVM and language versions `unit` is compiled for.
     pub fn metadata_settings(
@@ -130,7 +130,7 @@ impl CompilationUnitScope<'_> {
 
     /// The members of every source, numbered in source order and sorted costliest first, so the
     /// largest objects start lowering first. A member that deploys nothing costs nothing.
-    fn members_by_cost(unit: &CompilationUnit) -> Vec<(usize, SourceUnitMember)> {
+    fn members_by_cost(unit: &'input CompilationUnit) -> Vec<(usize, SourceUnitMember<'input>)> {
         let mut members = unit
             .files()
             .flat_map(|file| file.ast().members().iter().collect::<Vec<_>>())
@@ -155,10 +155,10 @@ impl CompilationUnitScope<'_> {
     /// Returns the first error a lowering returned.
     fn members(
         &self,
-        members: Vec<(usize, SourceUnitMember)>,
-    ) -> anyhow::Result<BTreeMap<usize, DefinitionOutput>> {
+        members: Vec<(usize, SourceUnitMember<'input>)>,
+    ) -> anyhow::Result<BTreeMap<usize, DefinitionOutput<'input>>> {
         let lower = |melior: &OnceCell<melior::Context>,
-                     (index, member): (usize, SourceUnitMember)| {
+                     (index, member): (usize, SourceUnitMember<'input>)| {
             let definition = AbiDefinition::from_member(&member)?;
             Some(
                 self.definition(melior, definition, member)
@@ -193,9 +193,9 @@ impl CompilationUnitScope<'_> {
     fn definition(
         &self,
         melior: &OnceCell<melior::Context>,
-        definition: AbiDefinition,
-        member: SourceUnitMember,
-    ) -> anyhow::Result<DefinitionOutput> {
+        definition: AbiDefinition<'input>,
+        member: SourceUnitMember<'input>,
+    ) -> anyhow::Result<DefinitionOutput<'input>> {
         let name = definition.name().name().to_owned();
         let mut profiler = Profiler::default();
         let contract = match self.contract(melior, definition, &name, &mut profiler) {

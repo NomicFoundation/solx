@@ -20,28 +20,28 @@ use crate::contract::object::Object;
 use crate::error::Error;
 
 /// A source-unit member that has an ABI, whether or not it deploys an object.
-pub enum AbiDefinition {
+pub enum AbiDefinition<'unit> {
     /// A contract, abstract or not.
-    Contract(ContractDefinition),
+    Contract(ContractDefinition<'unit>),
     /// An interface.
-    Interface(InterfaceDefinition),
+    Interface(InterfaceDefinition<'unit>),
     /// A library.
-    Library(LibraryDefinition),
+    Library(LibraryDefinition<'unit>),
 }
 
-impl AbiDefinition {
+impl<'unit> AbiDefinition<'unit> {
     /// The definition `member` declares, or `None` for a member with no ABI.
-    pub fn from_member(member: &SourceUnitMember) -> Option<Self> {
+    pub fn from_member(member: &SourceUnitMember<'unit>) -> Option<Self> {
         match member {
-            SourceUnitMember::ContractDefinition(node) => Some(Self::Contract(node.clone())),
-            SourceUnitMember::InterfaceDefinition(node) => Some(Self::Interface(node.clone())),
-            SourceUnitMember::LibraryDefinition(node) => Some(Self::Library(node.clone())),
+            SourceUnitMember::ContractDefinition(node) => Some(Self::Contract(*node)),
+            SourceUnitMember::InterfaceDefinition(node) => Some(Self::Interface(*node)),
+            SourceUnitMember::LibraryDefinition(node) => Some(Self::Library(*node)),
             _ => None,
         }
     }
 
     /// The definition's name.
-    pub fn name(&self) -> Identifier {
+    pub fn name(&self) -> Identifier<'unit> {
         match self {
             Self::Contract(node) => node.name(),
             Self::Interface(node) => node.name(),
@@ -50,7 +50,7 @@ impl AbiDefinition {
     }
 
     /// The file that declares the definition.
-    pub fn file_id(&self) -> &FileId {
+    pub fn file_id(&self) -> &'unit FileId {
         match self {
             Self::Contract(node) => node.get_file_id(),
             Self::Interface(node) => node.get_file_id(),
@@ -129,7 +129,7 @@ impl AbiDefinition {
 
     /// The object the definition deploys, or `None` for an interface or an abstract contract,
     /// which deploy nothing.
-    pub fn into_object(self) -> Option<Object> {
+    pub fn into_object(self) -> Option<Object<'unit>> {
         match self {
             Self::Contract(node) if node.is_abstract() => None,
             Self::Contract(node) => Some(Object::Contract(node)),

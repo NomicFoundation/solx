@@ -18,7 +18,7 @@ use crate::scope::function::FunctionScope;
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// The prefix `++`, `--`, `~`, `!`, and `-` operators, each yielding a value; and `delete`, which
     /// resets its operand and yields nothing, `delete` being value-less in Solidity.
-    pub fn prefix(&mut self, node: &PrefixExpression) -> Option<Value<'context>> {
+    pub fn prefix(&mut self, node: &PrefixExpression<'context>) -> Option<Value<'context>> {
         if let Some(function) = node.resolve_operator_to_function() {
             return Some(self.bound_operator(&function, &[node.operand()]));
         }
@@ -48,7 +48,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// The postfix `++` and `--` operators, yielding the value before the step.
-    pub fn postfix(&mut self, node: &PostfixExpression) -> Value<'context> {
+    pub fn postfix(&mut self, node: &PostfixExpression<'context>) -> Value<'context> {
         self.step(
             &node.operand(),
             match node.operator() {
@@ -63,7 +63,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// value and one, store back, returning the value before and after the step.
     fn step(
         &mut self,
-        operand: &Expression,
+        operand: &Expression<'context>,
         operator: impl FnOnce(
             Value<'context>,
             Value<'context>,
@@ -81,7 +81,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// Emits `delete <lvalue>`, a value-less reset. A reference-typed storage aggregate, which is its
     /// own address, recursively clears through `sol.delete`; every other place — a scalar slot, struct
     /// field, mapping entry, local, or memory aggregate — stores its element type's default.
-    fn delete(&mut self, operand: &Expression) {
+    fn delete(&mut self, operand: &Expression<'context>) {
         let (place, element_type) = self.expression_place(operand);
         if place.r#type() == element_type {
             place.delete(self);

@@ -46,11 +46,11 @@ use crate::scope::source_unit::SourceUnitScope;
 /// executing constructor bodies. This applies to both declared and synthesized entry points.
 pub struct ConstructorBuilder<'context> {
     /// The contracts of the object's linearisation, consumed in call order.
-    pub contracts: IntoIter<ContractDefinition>,
+    pub contracts: IntoIter<ContractDefinition<'context>>,
     /// Base constructor argument expressions grouped by the constructor that supplies them.
     /// `Some(node_id)` identifies that constructor's definition. `None` groups inheritance
     /// arguments from contracts without a declared constructor.
-    pub arguments: HashMap<Option<NodeId>, Vec<Arguments>>,
+    pub arguments: HashMap<Option<NodeId>, Vec<Arguments<'context>>>,
     /// Evaluated arguments grouped by their destination constructor, carried through
     /// intermediate constructors as extra parameters until their destination is reached.
     pub forwarded: Vec<(NodeId, Vec<Value<'context>>)>,
@@ -61,16 +61,16 @@ pub struct ConstructorBuilder<'context> {
 }
 
 /// The argument list a base constructor receives.
-pub struct Arguments {
+pub struct Arguments<'unit> {
     /// The base constructor that receives the arguments.
-    pub function: FunctionDefinition,
+    pub function: FunctionDefinition<'unit>,
     /// The argument list as written.
-    pub arguments: ArgumentsDeclaration,
+    pub arguments: ArgumentsDeclaration<'unit>,
 }
 
 impl<'context> ConstructorBuilder<'context> {
     /// Creates a constructor sequence for the contracts of an object's linearisation.
-    pub fn new(contracts: Vec<ContractDefinition>) -> Self {
+    pub fn new(contracts: Vec<ContractDefinition<'context>>) -> Self {
         let positions = contracts
             .iter()
             .enumerate()
@@ -147,7 +147,7 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     }
 
     /// Collects the base constructor argument lists supplied by `contract` in linearisation order.
-    fn inheritance_arguments(&mut self, contract: &ContractDefinition) {
+    fn inheritance_arguments(&mut self, contract: &ContractDefinition<'context>) {
         let constructor = contract.constructor();
         let mut arguments = Vec::new();
         for (base, list) in contract
@@ -204,7 +204,7 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     }
 
     /// Reaches the next declared constructor, retaining arguments supplied by intervening bases.
-    fn next_constructor(&mut self) -> Option<FunctionDefinition> {
+    fn next_constructor(&mut self) -> Option<FunctionDefinition<'context>> {
         while let Some(contract) = self.next_contract() {
             if let Some(constructor) = contract.constructor() {
                 return Some(constructor);
@@ -214,7 +214,7 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     }
 
     /// Advances to the next contract in linearisation order, collecting its inheritance arguments.
-    fn next_contract(&mut self) -> Option<ContractDefinition> {
+    fn next_contract(&mut self) -> Option<ContractDefinition<'context>> {
         let contract = self.segment.constructor().contracts.next()?;
         self.inheritance_arguments(&contract);
         Some(contract)

@@ -19,7 +19,7 @@ use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// `a + b` and `a - b`, both operands converted to the binder's result type.
-    pub fn additive(&mut self, node: &AdditiveExpression) -> Value<'context> {
+    pub fn additive(&mut self, node: &AdditiveExpression<'context>) -> Value<'context> {
         if let Some(function) = node.resolve_operator_to_function() {
             return self.bound_operator(&function, &[node.left_operand(), node.right_operand()]);
         }
@@ -32,7 +32,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// `a * b`, `a / b`, and `a % b`, both operands converted to the binder's result type.
-    pub fn multiplicative(&mut self, node: &MultiplicativeExpression) -> Value<'context> {
+    pub fn multiplicative(&mut self, node: &MultiplicativeExpression<'context>) -> Value<'context> {
         if let Some(function) = node.resolve_operator_to_function() {
             return self.bound_operator(&function, &[node.left_operand(), node.right_operand()]);
         }
@@ -46,7 +46,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// `a ** b`, the base converted to the binder's result type and the exponent kept at its own type.
-    pub fn exponentiation(&mut self, node: &ExponentiationExpression) -> Value<'context> {
+    pub fn exponentiation(&mut self, node: &ExponentiationExpression<'context>) -> Value<'context> {
         let result_type = self.typing(node.get_type());
         let exponent = self.expression(&node.right_operand());
         let base = self.converted(&node.left_operand(), result_type);
@@ -58,7 +58,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// combined by `operator`.
     pub fn modular(
         &mut self,
-        arguments: &[Expression],
+        arguments: &[Expression<'context>],
         operator: impl FnOnce(
             Value<'context>,
             Value<'context>,

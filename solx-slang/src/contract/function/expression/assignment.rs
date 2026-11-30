@@ -21,7 +21,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// resolved place. The lone exception is a string or hex literal at a bytes-like target: it folds
     /// to a constant that needs the slot type up front and carries no side effect, so its place is
     /// resolved first. A shift compound keeps its right operand at its own type, every other converts it.
-    pub fn assignment(&mut self, node: &AssignmentExpression) -> Option<Value<'context>> {
+    pub fn assignment(&mut self, node: &AssignmentExpression<'context>) -> Option<Value<'context>> {
         let left = node.left_operand();
         let right = node.right_operand();
         let left_type = left.get_type();

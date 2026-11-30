@@ -37,7 +37,7 @@ impl<'context> DebugLocations<'context> {
     }
 
     /// The location of `node`'s first byte, which the ops lowered from it carry.
-    pub fn location(&mut self, node: &impl NodeLocation) -> Location<'context> {
+    pub fn location<'unit>(&mut self, node: &impl NodeLocation<'unit>) -> Location<'context> {
         match self {
             Self::Disabled(location) => *location,
             Self::Enabled(resolver) => resolver.location(node),
@@ -45,7 +45,7 @@ impl<'context> DebugLocations<'context> {
     }
 
     /// The location of `node`'s last byte, a body's closing brace.
-    pub fn location_end(&mut self, node: &impl NodeLocation) -> Location<'context> {
+    pub fn location_end<'unit>(&mut self, node: &impl NodeLocation<'unit>) -> Location<'context> {
         match self {
             Self::Disabled(location) => *location,
             Self::Enabled(resolver) => resolver.location_end(node),

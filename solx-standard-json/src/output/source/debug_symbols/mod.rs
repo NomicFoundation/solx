@@ -30,7 +30,7 @@ pub struct DebugSymbols {
     pub ranges: Vec<[usize; 2]>,
 }
 
-impl From<&SourceUnit> for DebugSymbols {
+impl From<&SourceUnit<'_>> for DebugSymbols {
     /// Collects declarations in source order and the ranges of nonterminal nodes.
     fn from(unit: &SourceUnit) -> Self {
         let mut contracts = Vec::new();

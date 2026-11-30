@@ -20,14 +20,14 @@ pub enum Segment<'source_unit, 'context> {
     /// The deploy code.
     Deploy {
         /// The functions whose pointer the deploy code takes, keyed by definition id.
-        indirect_callees: &'source_unit mut BTreeMap<NodeId, FunctionDefinition>,
+        indirect_callees: &'source_unit mut BTreeMap<NodeId, FunctionDefinition<'context>>,
         /// Mutable state for emitting the object's constructor chain.
         constructor: ConstructorBuilder<'context>,
     },
     /// The runtime code.
     Runtime {
         /// The functions whose pointer the deploy code took, keyed by definition id.
-        indirect_callees: &'source_unit BTreeMap<NodeId, FunctionDefinition>,
+        indirect_callees: &'source_unit BTreeMap<NodeId, FunctionDefinition<'context>>,
     },
 }
 
@@ -42,14 +42,14 @@ impl<'source_unit, 'context> Segment<'source_unit, 'context> {
 
     /// Records `function`, whose pointer the code takes. Only the deploy code records, since only
     /// the runtime code reads them.
-    pub fn record_deploy_indirect_callee(&mut self, function: &FunctionDefinition) {
+    pub fn record_deploy_indirect_callee(&mut self, function: &FunctionDefinition<'context>) {
         if let Self::Deploy {
             indirect_callees, ..
         } = self
         {
             indirect_callees
                 .entry(function.node_id())
-                .or_insert_with(|| function.clone());
+                .or_insert_with(|| *function);
         }
     }
 
@@ -57,7 +57,7 @@ impl<'source_unit, 'context> Segment<'source_unit, 'context> {
     /// lists.
     pub fn runtime_indirect_callees(
         &self,
-    ) -> impl Iterator<Item = &'source_unit FunctionDefinition> {
+    ) -> impl Iterator<Item = &'source_unit FunctionDefinition<'context>> {
         match *self {
             Self::Deploy { .. } => None,
             Self::Runtime { indirect_callees } => Some(indirect_callees.values()),
@@ -78,7 +78,7 @@ impl<'source_unit, 'context> Segment<'source_unit, 'context> {
 impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     /// The internal pointer to `function` (`sol.func_constant`), defining the function at its first
     /// naming and recording it among the deploy code's indirect callees.
-    pub fn pointer_constant(&mut self, function: &FunctionDefinition) -> Value<'context> {
+    pub fn pointer_constant(&mut self, function: &FunctionDefinition<'context>) -> Value<'context> {
         let signature = self.function_definition(function);
         self.segment.record_deploy_indirect_callee(function);
         signature.pointer_constant(self)

@@ -59,7 +59,7 @@ impl<'context> SourceUnitScope<'context> {
         &mut self,
         contract_type: MlirType<'context>,
         contract: Contract<'context>,
-        object: &Object,
+        object: &Object<'context>,
         storage_slots: &HashMap<NodeId, StorageSlot>,
         function_identifiers: &mut HashMap<NodeId, NonZeroU64>,
         segment: Segment<'_, 'context>,

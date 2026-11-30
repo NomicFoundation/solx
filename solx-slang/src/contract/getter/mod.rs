@@ -110,7 +110,7 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
     /// variable reads its storage slot; an immutable loads its linked value. The getter belongs to
     /// the state variable, whose location its `sol.func` and the ops it adds carry; a constant's
     /// initializer carries its own.
-    pub fn state_variable_getter(&mut self, state_variable: &StateVariableDefinition) {
+    pub fn state_variable_getter(&mut self, state_variable: &StateVariableDefinition<'context>) {
         let selector = state_variable
             .compute_selector()
             .expect("a public state variable has a selector");
