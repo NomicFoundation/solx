@@ -91,8 +91,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
     /// The `return` statement.
     ///
-    /// Its values are converted to the declared return types and assigned to the return
-    /// variables, so a modifier's code after its placeholder reads them.
+    /// Its values are converted to the declared return types once all are evaluated and assigned to
+    /// the return variables, so a modifier's code after its placeholder reads them.
     ///
     /// In a void function, such as `return (ok, ) = a.call("");`, the expression runs only for
     /// its effect.
@@ -100,7 +100,11 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         let values = match node.expression() {
             Some(expression) if !self.return_types.is_empty() => {
                 let targets: Vec<_> = self.return_types.iter().copied().map(Some).collect();
-                self.converted_values(&expression, &targets)
+                self.evaluated_values(&expression, &targets)
+                    .into_iter()
+                    .zip(self.return_types.clone())
+                    .map(|(value, return_type)| value.convert(return_type, self))
+                    .collect()
             }
             Some(expression) => {
                 self.expression_effect(&expression);

@@ -299,11 +299,10 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         (left, right)
     }
 
-    /// Lowers a multi-value expression to values converted to `targets`, a nested tuple flattening into
+    /// Lowers a multi-value expression to its values at their own types, a nested tuple flattening into
     /// the same list as `tuple_values` and a string-literal element folding to its bytes-like constant
-    /// as `converted` does. A call or conditional converts each result it yields; a `None` target passes
-    /// its value through, for a blank destructuring slot.
-    pub fn converted_values(
+    /// as `converted` does.
+    pub fn evaluated_values(
         &mut self,
         node: &Expression,
         targets: &[Option<MlirType<'context>>],
@@ -313,22 +312,21 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
                 let mut values = Vec::with_capacity(targets.len());
                 for item in tuple.items().iter() {
                     let element = item.expression().expect("slang validates tuple elements");
-                    values.extend(self.converted_values(&element, &targets[values.len()..]));
+                    values.extend(self.evaluated_values(&element, &targets[values.len()..]));
                 }
                 values
             }
-            Expression::FunctionCallExpression(_) | Expression::ConditionalExpression(_) => self
-                .expression_values(node)
-                .into_iter()
-                .zip(targets)
-                .map(|(value, target)| match target {
-                    Some(target) => value.convert(*target, self),
-                    None => value,
-                })
-                .collect(),
+            Expression::FunctionCallExpression(_) | Expression::ConditionalExpression(_) => {
+                self.expression_values(node)
+            }
             _ => match targets[0] {
-                Some(target) => vec![self.converted(node, target)],
-                None => vec![self.expression(node)],
+                Some(target)
+                    if let Expression::StringExpression(_) = node.unwrap_singleton_tuple()
+                        && target.is_bytes_like() =>
+                {
+                    vec![self.converted(node, target)]
+                }
+                _ => vec![self.expression(node)],
             },
         }
     }
