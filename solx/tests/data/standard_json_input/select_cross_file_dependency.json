@@ -9,6 +9,9 @@
     },
     "C.sol": {
       "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\ncontract C {}"
+    },
+    "D.sol": {
+      "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\ncontract D {}"
     }
   },
   "settings": {
@@ -16,6 +19,11 @@
       "enabled": true
     },
     "outputSelection": {
+      "*": {
+        "": [
+          "benchmarks"
+        ]
+      },
       "A.sol": {
         "*": [
           "evm.bytecode.object"
