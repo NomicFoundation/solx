@@ -149,12 +149,17 @@ impl Selection {
     }
 
     ///
-    /// Checks if an output only codegen produces is requested for at least one contract.
+    /// Checks if an output only codegen produces is requested for the specified contract.
     ///
-    pub fn is_codegen_set_for_any(&self) -> bool {
-        self.inner
-            .values()
-            .flat_map(BTreeMap::values)
+    pub fn is_codegen_set(&self, path: &str, name: &str) -> bool {
+        [Self::WILDCARD, path]
+            .into_iter()
+            .filter_map(|file_key| self.inner.get(file_key))
+            .flat_map(|file| {
+                [Self::WILDCARD, name]
+                    .into_iter()
+                    .filter_map(|contract_key| file.get(contract_key))
+            })
             .flatten()
             .any(Selector::is_codegen)
     }

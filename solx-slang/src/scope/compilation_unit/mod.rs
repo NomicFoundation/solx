@@ -43,8 +43,8 @@ pub struct CompilationUnitScope<'input> {
     pub input_sources: &'input BTreeMap<String, solx_standard_json::InputSource>,
     /// Whether the output reports the pipeline benchmarks.
     pub report_benchmarks: bool,
-    /// Whether the selection requests an output only codegen produces.
-    pub run_codegen: bool,
+    /// The identifiers of the objects whose code is generated.
+    pub codegen_objects: BTreeSet<String>,
     /// Whether each contract's metadata `sources` embeds the content instead of its IPFS URL.
     pub metadata_literal_content: bool,
     /// The metadata settings every contract shares.
@@ -110,6 +110,31 @@ impl CompilationUnitScope<'_> {
             );
         }
         settings
+    }
+
+    /// The identifiers of the objects of `unit` that `output_selection` requests an output only
+    /// codegen produces for, and of every object their code embeds, directly or not.
+    pub fn codegen_objects(
+        unit: &CompilationUnit,
+        output_selection: &solx_standard_json::InputSelection,
+    ) -> BTreeSet<String> {
+        let mut pending = unit
+            .files()
+            .flat_map(|file| file.ast().members().iter().collect::<Vec<_>>())
+            .filter_map(|member| {
+                AbiDefinition::from_member(&member).and_then(AbiDefinition::into_object)
+            })
+            .filter(|object| {
+                output_selection.is_codegen_set(object.file_id().as_str(), object.name().name())
+            })
+            .collect::<Vec<_>>();
+        let mut identifiers = BTreeSet::new();
+        while let Some(object) = pending.pop() {
+            if identifiers.insert(object.identifier()) {
+                pending.extend(object.bytecode_dependencies());
+            }
+        }
+        identifiers
     }
 
     /// Lowers every definition of the unit and adds its output to `output` in source order, with the
@@ -212,8 +237,8 @@ impl CompilationUnitScope<'_> {
 
     /// The standard-JSON contract of `definition`: its ABI and metadata, the storage layouts the
     /// selection requests, and the deploy and runtime code of the object it deploys, lowered off
-    /// the melior context in `melior` and timed by `profiler` when the selection requests an output
-    /// only codegen produces. `Err` is the first output Slang cannot compute, and the inner error a
+    /// the melior context in `melior` and timed by `profiler` when the object is one of
+    /// `codegen_objects`. `Err` is the first output Slang cannot compute, and the inner error a
     /// lowering that failed.
     fn contract(
         &self,
@@ -237,7 +262,10 @@ impl CompilationUnitScope<'_> {
             selected(solx_standard_json::InputSelector::TransientStorageLayout)
                 .then(|| definition.transient_storage_layout())
                 .transpose()?;
-        let Some(object) = definition.into_object().filter(|_| self.run_codegen) else {
+        let Some(object) = definition
+            .into_object()
+            .filter(|object| self.codegen_objects.contains(&object.identifier()))
+        else {
             return Ok(Ok(Contract::new_abi(
                 abi,
                 metadata,
