@@ -83,18 +83,17 @@ impl Object {
         Self::dependencies(runtime_identifier, None, definitions)
     }
 
-    fn dependencies(
-        code_identifier: String,
-        runtime_identifier: Option<String>,
-        definitions: Vec<Definition>,
-    ) -> solx_utils::Dependencies {
-        let dependencies = definitions.into_iter().map(|definition| {
-            Self::from_definition(definition)
-                .expect("Slang bytecode dependencies are contracts or libraries")
-                .identifier()
-        });
-
-        solx_utils::Dependencies::new(code_identifier.as_str(), runtime_identifier, dependencies)
+    /// The objects the deploy or runtime code may embed.
+    pub fn bytecode_dependencies(&self) -> impl Iterator<Item = Self> + use<> {
+        let definitions = match self {
+            Self::Contract(node) => {
+                let mut definitions = node.creation_bytecode_dependencies();
+                definitions.extend(node.deployed_bytecode_dependencies());
+                definitions
+            }
+            Self::Library(node) => node.deployed_bytecode_dependencies(),
+        };
+        Self::objects(definitions)
     }
 
     /// The kind the object's `sol.contract` declares.
@@ -179,5 +178,22 @@ impl Object {
                 .ok_or_else(|| Error::StorageLayout(self.name().name().to_owned())),
             Self::Library(_) => Ok(HashMap::new()),
         }
+    }
+
+    fn dependencies(
+        code_identifier: String,
+        runtime_identifier: Option<String>,
+        definitions: Vec<Definition>,
+    ) -> solx_utils::Dependencies {
+        let dependencies = Self::objects(definitions).map(|object| object.identifier());
+
+        solx_utils::Dependencies::new(code_identifier.as_str(), runtime_identifier, dependencies)
+    }
+
+    fn objects(definitions: Vec<Definition>) -> impl Iterator<Item = Self> {
+        definitions.into_iter().map(|definition| {
+            Self::from_definition(definition)
+                .expect("Slang bytecode dependencies are contracts or libraries")
+        })
     }
 }

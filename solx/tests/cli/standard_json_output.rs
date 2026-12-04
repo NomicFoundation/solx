@@ -722,7 +722,18 @@ fn select_per_file_cross_file_dependency() -> anyhow::Result<()> {
     result
         .success()
         .stdout(predicate::str::contains("Contract path not found for hash").not())
-        .stdout(predicate::str::contains("\"bytecode\""));
+        .stdout(predicate::str::contains("\"object\""))
+        .stdout(predicate::str::contains("\"Compiler_EmitSol:A.sol:A\""))
+        .stdout(predicate::str::contains("\"Compiler_EmitSol:B.sol:B\""))
+        .stdout(predicate::str::contains("\"Compiler_EmitSol:C.sol:C\""))
+        .stdout(predicate::str::contains("\"Compiler_EmitSol:E.sol:E\""))
+        .stdout(predicate::str::contains("\"Compiler_EmitSol:E.sol:F\""))
+        .stdout(predicate::str::contains("\"A.sol:A:deploy/"))
+        .stdout(predicate::str::contains("\"B.sol:B:deploy/"))
+        .stdout(predicate::str::contains("\"C.sol:C:deploy/"))
+        .stdout(predicate::str::contains("\"E.sol:E:deploy/"))
+        .stdout(predicate::str::contains("\"E.sol:F:deploy/"))
+        .stdout(predicate::str::contains("A.sol:D").not());
 
     Ok(())
 }

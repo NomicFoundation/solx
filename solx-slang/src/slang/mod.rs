@@ -217,10 +217,10 @@ impl Slang {
             revert_strings,
             input_sources: &input_json.sources,
             report_benchmarks: benchmarks,
-            run_codegen: input_json
-                .settings
-                .output_selection
-                .is_codegen_set_for_any(),
+            codegen_objects: CompilationUnitScope::codegen_objects(
+                &unit,
+                &input_json.settings.output_selection,
+            ),
             metadata_literal_content: input_json.settings.metadata.use_literal_content,
             metadata_settings: CompilationUnitScope::metadata_settings(&unit, &input_json.settings),
         };
