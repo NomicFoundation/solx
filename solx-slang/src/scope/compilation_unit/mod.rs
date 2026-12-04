@@ -144,19 +144,17 @@ impl CompilationUnitScope<'_> {
     ///
     /// Returns the first error a lowering returned.
     pub fn compilation_unit(&self, output: &mut solx_standard_json::Output) -> anyhow::Result<()> {
-        for definition_output in self
-            .members(Self::members_by_cost(self.unit))?
-            .into_values()
-        {
+        for definition_output in self.members(self.members_by_cost())?.into_values() {
             definition_output.write_to_standard_json(output, self.input_sources);
         }
         Ok(())
     }
 
     /// The members of every source, numbered in source order and sorted costliest first, so the
-    /// largest objects start lowering first. A member that deploys nothing costs nothing.
-    fn members_by_cost(unit: &CompilationUnit) -> Vec<(usize, SourceUnitMember)> {
-        let mut members = unit
+    /// largest objects start lowering first. A member whose code is not generated costs nothing.
+    fn members_by_cost(&self) -> Vec<(usize, SourceUnitMember)> {
+        let mut members = self
+            .unit
             .files()
             .flat_map(|file| file.ast().members().iter().collect::<Vec<_>>())
             .enumerate()
@@ -165,6 +163,7 @@ impl CompilationUnitScope<'_> {
             Reverse(
                 AbiDefinition::from_member(member)
                     .and_then(AbiDefinition::into_object)
+                    .filter(|object| self.codegen_objects.contains(&object.identifier()))
                     .map_or(0, |object| object.estimated_lowering_cost()),
             )
         });
