@@ -86,11 +86,11 @@ impl Object {
     /// The objects the deploy or runtime code may embed.
     pub fn bytecode_dependencies(&self) -> impl Iterator<Item = Self> + use<> {
         let definitions = match self {
-            Self::Contract(node) => [
-                node.creation_bytecode_dependencies(),
-                node.deployed_bytecode_dependencies(),
-            ]
-            .concat(),
+            Self::Contract(node) => {
+                let mut definitions = node.creation_bytecode_dependencies();
+                definitions.extend(node.deployed_bytecode_dependencies());
+                definitions
+            }
             Self::Library(node) => node.deployed_bytecode_dependencies(),
         };
         Self::objects(definitions)
