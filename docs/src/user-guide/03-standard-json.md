@@ -151,7 +151,6 @@ Optimizer modes follow the behavior described in [Optimizer and Assembly Semanti
           // Everything that starts with "evm.bytecode".
           "evm.bytecode",
           // Deploy bytecode produced by Slang/LLVM.
-          // As long as the Slang bytecode linker is in experimental stage, all contracts will be compiled if this key is enabled for at least one contract.
           "evm.bytecode.object",
           // Deploy code assembly produced by Slang/LLVM.
           "evm.bytecode.llvmAssembly",
@@ -174,7 +173,6 @@ Optimizer modes follow the behavior described in [Optimizer and Assembly Semanti
           // Everything that starts with "evm.deployedBytecode".
           "evm.deployedBytecode",
           // Runtime bytecode produced by Slang/LLVM.
-          // As long as the Slang bytecode linker is in experimental stage, all contracts will be compiled if this key is enabled for at least one contract.
           "evm.deployedBytecode.object",
           // Runtime code assembly produced by Slang/LLVM.
           "evm.deployedBytecode.llvmAssembly",
