@@ -2,7 +2,7 @@
   "language": "Solidity",
   "sources": {
     "A.sol": {
-      "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\nimport \"./B.sol\";\ncontract A {\n    constructor() {\n        new B();\n    }\n}"
+      "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\nimport \"./B.sol\";\ncontract A {\n    constructor() {\n        new B();\n    }\n}\ncontract D {}"
     },
     "B.sol": {
       "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\nimport \"./C.sol\";\ncontract B {\n    function deploy() public returns (address) {\n        return address(new C());\n    }\n}"
@@ -10,8 +10,8 @@
     "C.sol": {
       "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\ncontract C {}"
     },
-    "D.sol": {
-      "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\ncontract D {}"
+    "E.sol": {
+      "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity >=0.0;\nlibrary E {\n    function deploy() external returns (address) {\n        return address(new F());\n    }\n}\ncontract F {}"
     }
   },
   "settings": {
@@ -25,7 +25,12 @@
         ]
       },
       "A.sol": {
-        "*": [
+        "A": [
+          "evm.bytecode.object"
+        ]
+      },
+      "E.sol": {
+        "E": [
           "evm.bytecode.object"
         ]
       }
