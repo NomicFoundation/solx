@@ -936,13 +936,7 @@ impl Call {
                         selector_type,
                         scope,
                     ),
-                    signature => {
-                        let signature = scope.converted(
-                            signature,
-                            MlirType::string(scope.melior, solx_utils::DataLocation::Memory),
-                        );
-                        Value::keccak256(signature, scope).bytes_cast(selector_type, scope)
-                    }
+                    signature => scope.expression(signature),
                 };
                 let values = iter
                     .map(|argument| scope.expression(argument))
