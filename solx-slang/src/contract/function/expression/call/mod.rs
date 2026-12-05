@@ -579,46 +579,42 @@ impl Call {
                 let condition_expression =
                     iter.next().expect("slang validates the arity of require");
                 let condition = scope.expression(condition_expression).is_nonzero(scope);
-                let (values, message, custom) = match iter
-                    .next()
-                    .map(Expression::unwrap_singleton_tuple)
-                    .as_ref()
-                {
-                    Some(Expression::StringExpression(string_expression)) => (
-                        Vec::new(),
-                        Some(
-                            String::from_utf8(string_expression.value())
-                                .expect("slang validates string literals are UTF-8"),
+                let (values, message, custom) =
+                    match iter.next().map(Expression::unwrap_singleton_tuple).as_ref() {
+                        Some(Expression::StringExpression(string_expression)) => (
+                            Vec::new(),
+                            Some(
+                                String::from_utf8(string_expression.value())
+                                    .expect("slang validates string literals are UTF-8"),
+                            ),
+                            false,
                         ),
-                        false,
-                    ),
-                    Some(expression) => {
-                        if let Expression::FunctionCallExpression(error_call) = expression
-                            && let Some(Definition::Error(error)) =
-                                FunctionScope::resolved_definition(&error_call.operand())
-                        {
-                            let signature = error
-                                .compute_canonical_signature()
-                                .expect("canonical signature is computable for a custom error");
-                            let values: Vec<_> = scope
-                                .arguments_declaration(&error_call.arguments(), &error.parameters())
-                                .into_iter()
-                                .map(|(_, value)| value)
-                                .collect();
-                            (values, Some(signature), true)
-                        } else {
-                            let string_memory_type =
-                                MlirType::string(scope.melior, solx_utils::DataLocation::Memory);
-                            let message_value = scope.converted(expression, string_memory_type);
-                            (
-                                vec![message_value],
-                                Some(Self::ERROR_STRING_SIGNATURE.to_owned()),
-                                true,
-                            )
+                        Some(expression) => {
+                            if let Expression::FunctionCallExpression(error_call) = expression
+                                && let Some(Definition::Error(error)) =
+                                    FunctionScope::resolved_definition(&error_call.operand())
+                            {
+                                let signature = error
+                                    .compute_canonical_signature()
+                                    .expect("canonical signature is computable for a custom error");
+                                let values = scope
+                                    .error_arguments(&error_call.arguments(), &error.parameters());
+                                (values, Some(signature), true)
+                            } else {
+                                let string_memory_type = MlirType::string(
+                                    scope.melior,
+                                    solx_utils::DataLocation::Memory,
+                                );
+                                let message_value = scope.converted(expression, string_memory_type);
+                                (
+                                    vec![message_value],
+                                    Some(Self::ERROR_STRING_SIGNATURE.to_owned()),
+                                    true,
+                                )
+                            }
                         }
-                    }
-                    None => (Vec::new(), None, false),
-                };
+                        None => (Vec::new(), None, false),
+                    };
                 let require = if custom {
                     solx_mlir::Block::require_custom
                 } else {
