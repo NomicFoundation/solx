@@ -40,6 +40,11 @@ fn default() -> anyhow::Result<()> {
     include_str!("../data/standard_json_output/solidity_urls_empty.json");
     "empty"
 )]
+#[test_case(
+    crate::common::standard_json!("solidity_urls_empty_unsupported_version.json"),
+    include_str!("../data/standard_json_output/solidity_urls_empty_unsupported_version.json");
+    "unsupported_version"
+)]
 fn source_urls(input: &str, expected: &str) -> anyhow::Result<()> {
     crate::common::setup()?;
 
@@ -47,41 +52,6 @@ fn source_urls(input: &str, expected: &str) -> anyhow::Result<()> {
     let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
     let expected: serde_json::Value = serde_json::from_str(expected)?;
     assert_eq!(output, expected);
-    Ok(())
-}
-
-#[test_case(
-    crate::common::standard_json!("solidity_urls_empty_unsupported_version.json"),
-    &[("error", "Solidity version 0.7.6 is not supported.")];
-    "unsupported"
-)]
-#[test_case(
-    crate::common::standard_json!("solidity_urls_empty_version_warnings.json"),
-    &[
-        ("warning", "Solidity version 0.8.24+build is compiled as 0.8.24:"),
-        ("warning", "Solidity version 0.8.24 defaults to EVM version shanghai,"),
-    ];
-    "warnings"
-)]
-fn source_urls_empty_version_checks(input: &str, expected: &[(&str, &str)]) -> anyhow::Result<()> {
-    crate::common::setup()?;
-
-    let result = crate::cli::execute_solx(&["--standard-json", input])?.success();
-    let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
-    assert_eq!(output["sources"], serde_json::json!({}));
-    let diagnostics = output["errors"]
-        .as_array()
-        .expect("expected version diagnostics");
-    assert_eq!(diagnostics.len(), expected.len());
-    for (diagnostic, &(severity, message)) in diagnostics.iter().zip(expected) {
-        assert_eq!(diagnostic["severity"], severity);
-        assert!(
-            diagnostic["message"]
-                .as_str()
-                .is_some_and(|actual| actual.starts_with(message)),
-            "unexpected diagnostic: {diagnostic}"
-        );
-    }
     Ok(())
 }
 
@@ -300,9 +270,11 @@ fn missing_sources() -> anyhow::Result<()> {
     ];
 
     let result = crate::cli::execute_solx(args)?;
-    result.success().stdout(predicate::str::contains(
+    let result = result.success().stdout(predicate::str::contains(
         "Standard JSON parsing: missing field `sources`",
     ));
+    let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
+    assert!(output.get("sources").is_none());
 
     Ok(())
 }

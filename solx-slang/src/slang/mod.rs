@@ -70,18 +70,18 @@ impl Slang {
             return Ok(output);
         }
 
-        let mut diagnostics = Vec::new();
+        let mut messages = Vec::new();
         if input_json.settings.via_ir {
-            diagnostics.push(OutputError::new_warning(
+            messages.push(OutputError::new_warning(
                 "viaIR is ignored: Slang has a single compilation pipeline.",
             ));
         }
 
-        if let Err(error) = input_json.resolve_sources(&mut diagnostics) {
-            diagnostics.push(OutputError::new_error(error));
+        if let Err(error) = input_json.resolve_sources(&mut messages) {
+            messages.push(OutputError::new_error(error));
         }
         let mut output = solx_standard_json::Output::new(&input_json.sources);
-        output.errors = diagnostics;
+        output.errors = messages;
         if output.has_errors() {
             return Ok(output);
         }
@@ -89,7 +89,12 @@ impl Slang {
         let sources = input_json
             .sources
             .iter()
-            .filter_map(|(path, source)| Some((path.as_str().into(), source.content()?)))
+            .map(|(path, source)| {
+                let content = source
+                    .content()
+                    .expect("resolve_sources retains only sources with content");
+                (path.as_str().into(), content)
+            })
             .collect::<BTreeMap<_, _>>();
 
         let language_version = match Self::language_version(
@@ -142,6 +147,10 @@ impl Slang {
                 )
             }));
 
+        let output_sources = output
+            .sources
+            .as_mut()
+            .expect("Output::new initializes sources");
         for file in unit.files() {
             let file_id = file.id();
             if !input_json.settings.output_selection.check_selection(
@@ -151,7 +160,7 @@ impl Slang {
             ) {
                 continue;
             }
-            if let Some(output_source) = output.sources.get_mut(file_id.as_str()) {
+            if let Some(output_source) = output_sources.get_mut(file_id.as_str()) {
                 let run_ast_serialization = profiler.start_pipeline_element(
                     format!("{}_SerializeAST:{file_id}", Self::NAME).as_str(),
                 );

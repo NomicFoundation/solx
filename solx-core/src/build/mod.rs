@@ -238,7 +238,8 @@ impl Build {
     ) -> anyhow::Result<()> {
         let run_solx_write_output = profiler.start_pipeline_element("Compiler_WriteOutput");
         for (path, ast_json) in self.ast_jsons.iter_mut().flatten() {
-            if let Some(source) = standard_json.sources.get_mut(path.as_str())
+            if let Some(sources) = standard_json.sources.as_mut()
+                && let Some(source) = sources.get_mut(path.as_str())
                 && let Some(ast_json) = ast_json.take().filter(|_| {
                     output_selection.check_selection(
                         path.as_str(),

@@ -151,15 +151,20 @@ impl Input {
     }
 
     ///
-    /// Loads URL sources, collects diagnostics, and drops sources without readable content.
-    pub fn resolve_sources(&mut self, diagnostics: &mut Vec<OutputError>) -> anyhow::Result<()> {
+    /// Loads URL sources, collects messages, and drops sources without readable content.
+    ///
+    pub fn resolve_sources(&mut self, messages: &mut Vec<OutputError>) -> anyhow::Result<()> {
         for source in self.sources.values_mut() {
             let failures = source.try_resolve()?;
-            let resolved = source.content().is_some();
-            diagnostics.extend(
+            let new_url_message = if source.content().is_some() {
+                OutputError::new_url_warning
+            } else {
+                OutputError::new_url_error
+            };
+            messages.extend(
                 failures
                     .into_iter()
-                    .map(|(url, error)| OutputError::new_url_diagnostic(&url, &error, resolved)),
+                    .map(|(url, error)| new_url_message(&url, &error)),
             );
         }
         self.sources.retain(|_, source| source.content().is_some());

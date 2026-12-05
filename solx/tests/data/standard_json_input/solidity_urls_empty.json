@@ -5,14 +5,5 @@
       "urls": []
     }
   },
-  "settings": {
-    "evmVersion": "cancun",
-    "outputSelection": {
-      "*": {
-        "*": [
-          "abi"
-        ]
-      }
-    }
-  }
+  "settings": {}
 }

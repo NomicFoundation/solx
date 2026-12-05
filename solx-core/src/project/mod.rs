@@ -62,11 +62,12 @@ impl Project {
     pub fn try_from_solidity_output(
         output: &mut solx_standard_json::Output,
     ) -> anyhow::Result<Self> {
-        let ast_jsons = output
-            .sources
-            .iter_mut()
-            .map(|(path, source)| (path.to_owned(), source.ast.take()))
-            .collect::<BTreeMap<String, Option<Box<RawValue>>>>();
+        let ast_jsons = output.sources.as_mut().map(|sources| {
+            sources
+                .iter_mut()
+                .map(|(path, source)| (path.to_owned(), source.ast.take()))
+                .collect()
+        });
 
         let mut input_contracts = Vec::with_capacity(output.contracts.len());
         for path in output
@@ -137,7 +138,7 @@ impl Project {
                 Err(error) => output.push_error(contract_name.path.as_str(), error),
             }
         }
-        Ok(Project::new(contracts, Some(ast_jsons)))
+        Ok(Project::new(contracts, ast_jsons))
     }
 
     ///
@@ -167,7 +168,7 @@ impl Project {
     }
 
     ///
-    /// Parses the LLVM IR `sources` and returns an LLVM IR project.
+    /// Parses the resolved LLVM IR `sources` and returns an LLVM IR project.
     ///
     pub fn try_from_llvm_ir_sources(
         sources: BTreeMap<String, solx_standard_json::InputSource>,
@@ -179,30 +180,12 @@ impl Project {
             .map(|(path, mut source)| {
                 let contract_name = solx_utils::ContractName::new(path.clone(), None);
 
-                let failures = match source.try_resolve() {
-                    Ok(failures) => failures,
-                    Err(error) => return (contract_name, Err(error)),
-                };
                 let Some(source_code) = source.take_content() else {
-                    let error = if failures.is_empty() {
-                        anyhow::anyhow!("Source content is missing for `{path}`")
-                    } else {
-                        anyhow::anyhow!(
-                            failures
-                                .into_iter()
-                                .map(|(_, error)| error.to_string())
-                                .collect::<Vec<_>>()
-                                .join("\n")
-                        )
-                    };
-                    return (contract_name, Err(error));
+                    return (
+                        contract_name,
+                        Err(anyhow::anyhow!("Source content is missing for `{path}`")),
+                    );
                 };
-                let warnings = failures
-                    .into_iter()
-                    .map(|(url, error)| {
-                        solx_standard_json::OutputError::new_url_diagnostic(&url, &error, true)
-                    })
-                    .collect();
 
                 let metadata = if output_selection.check_selection(
                     path.as_str(),
@@ -239,20 +222,14 @@ impl Project {
                     None,
                 );
 
-                (contract_name, Ok((contract, warnings)))
+                (contract_name, Ok(contract))
             })
-            .collect::<Vec<(
-                solx_utils::ContractName,
-                anyhow::Result<(Contract, Vec<solx_standard_json::OutputError>)>,
-            )>>();
+            .collect::<Vec<(solx_utils::ContractName, anyhow::Result<Contract>)>>();
 
         let mut contracts = BTreeMap::new();
         for (contract_name, result) in results.into_iter() {
             match result {
-                Ok((contract, warnings)) => {
-                    if let Some(output) = output.as_mut() {
-                        output.errors.extend(warnings);
-                    }
+                Ok(contract) => {
                     contracts.insert(contract_name.full_path, contract);
                 }
                 Err(error) => match output.as_mut() {

@@ -3,6 +3,7 @@
 //!
 
 use std::path::Path;
+use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use solx_utils::IPFSHash;
@@ -59,12 +60,11 @@ impl Source {
     pub fn try_from_path(path: &Path) -> anyhow::Result<Self> {
         let content = if path.to_string_lossy() == Self::STDIN_INPUT_IDENTIFIER {
             std::io::read_to_string(std::io::stdin()).map_err(|error| {
-                let message = format!("{} reading: {error}", Self::STDIN_OUTPUT_IDENTIFIER);
-                anyhow::Error::new(error).context(message)
+                anyhow::anyhow!("{} reading: {error}", Self::STDIN_OUTPUT_IDENTIFIER)
             })
         } else {
             std::fs::read_to_string(path).map_err(|error| {
-                let message = format!("File \"{}\" reading: {error}", path.display());
+                let message = format!("File {path:?} reading: {error}");
                 anyhow::Error::new(error).context(message)
             })
         }?;
@@ -72,14 +72,17 @@ impl Source {
         Ok(Self::new(content))
     }
 
+    ///
     /// Loads the first readable URL and returns the preceding read failures in input order.
+    ///
     pub fn try_resolve(&mut self) -> anyhow::Result<Vec<(String, anyhow::Error)>> {
         match (self.content.as_ref(), self.urls.as_ref()) {
             (Some(_), None) => Ok(Vec::new()),
             (None, Some(urls)) => {
-                let mut failures = Vec::new();
-                for url in urls {
-                    match Self::try_from_path(Path::new(url.as_str())) {
+                let mut failures = Vec::with_capacity(urls.len());
+                for url in urls.iter() {
+                    let url_path = PathBuf::from(url);
+                    match Source::try_from_path(url_path.as_path()) {
                         Ok(resolved) => {
                             *self = resolved;
                             return Ok(failures);
