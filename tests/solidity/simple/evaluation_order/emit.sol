@@ -18,6 +18,10 @@
 //!     "name": "indexed_strings",
 //!     "inputs": [ { "method": "indexedStrings", "calldata": [ "0x20", "4", "0x736f6c7800000000000000000000000000000000000000000000000000000000" ] } ],
 //!     "expected": { "return_data": [], "events": [ { "topics": [ "0x915ade3d24d40e9170d132c855ee9da5a381b8ccd7b63d9e6126ee298bf37b1d", "0x8b904e9a94975df70f5804cc15ba7d249cd814144885fecb68de56c7f5d1e627" ], "values": [] }, { "topics": [ "0x915ade3d24d40e9170d132c855ee9da5a381b8ccd7b63d9e6126ee298bf37b1d", "0xc73d8be8d77a20cc362ff7a5cb5fc1dd0c539085c40661ed574782dd1119f9a5" ], "values": [] }, { "topics": [ "0x915ade3d24d40e9170d132c855ee9da5a381b8ccd7b63d9e6126ee298bf37b1d", "0x8b904e9a94975df70f5804cc15ba7d249cd814144885fecb68de56c7f5d1e627" ], "values": [] } ] }
+//! }, {
+//!     "name": "indexed_enum",
+//!     "inputs": [ { "method": "indexedEnum", "calldata": [] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
 //! } ] }
 
 // SPDX-License-Identifier: MIT
@@ -25,6 +29,8 @@
 pragma solidity >=0.8.0;
 
 contract Test {
+    enum Choice { First, Second }
+
     uint256 order;
     uint256[] array;
     string shortName = "solx";
@@ -35,6 +41,7 @@ contract Test {
     event Copied(uint256[] values, uint256 length);
     event Pair(uint256 indexed value, uint256[] indexed values);
     event Named(string indexed name);
+    event Chosen(uint256 indexed value, Choice indexed choice);
 
     function t(uint256 n) internal returns (uint256) {
         order = order * 10 + n;
@@ -49,6 +56,10 @@ contract Test {
     function grow() internal returns (uint256) {
         array.push(77);
         return array.length;
+    }
+
+    function fail() internal pure returns (uint256) {
+        revert("fail");
     }
 
     function indexedArguments() public returns (uint256) {
@@ -77,5 +88,13 @@ contract Test {
         emit Named(shortName);
         emit Named(longName);
         emit Named(name);
+    }
+
+    function indexedEnum() public {
+        Choice dirty;
+        assembly {
+            dirty := 2
+        }
+        emit Chosen(fail(), dirty);
     }
 }
