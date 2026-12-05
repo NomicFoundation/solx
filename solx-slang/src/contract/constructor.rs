@@ -17,6 +17,7 @@ use solx_mlir::Function;
 use solx_mlir::FunctionDispatch;
 use solx_mlir::FunctionKind;
 use solx_mlir::FunctionOrigin;
+use solx_mlir::Place;
 use solx_mlir::StateMutability;
 use solx_mlir::Type as MlirType;
 use solx_mlir::Value;
@@ -35,8 +36,9 @@ use crate::scope::source_unit::SourceUnitScope;
 /// `Middle(seed + 1)` and `Root(seed)`, Middle receives its declared argument and an extra
 /// parameter carrying `seed`, which it passes to Root.
 ///
-/// The builder advances through the contracts as calls are emitted, collecting their base
-/// argument expressions. Each constructor evaluates the expressions supplied in its scope.
+/// The creation entry point advances through the contracts, collecting their base argument
+/// expressions, and evaluates every list in linearisation order before any constructor body
+/// runs, with the parameters of the constructor supplying it bound to their stack slots.
 /// Arguments for the next constructor become its declared operands; the remaining values
 /// become extra operands and parameters. On entry, those forwarded values are rebound to
 /// the new block's arguments.
@@ -47,23 +49,17 @@ use crate::scope::source_unit::SourceUnitScope;
 pub struct ConstructorBuilder<'context> {
     /// The contracts of the object's linearisation, consumed in call order.
     pub contracts: IntoIter<ContractDefinition>,
-    /// Base constructor argument expressions grouped by the constructor that supplies them.
-    /// `Some(node_id)` identifies that constructor's definition. `None` groups inheritance
-    /// arguments from contracts without a declared constructor.
-    pub arguments: HashMap<Option<NodeId>, Vec<Arguments>>,
-    /// Evaluated arguments grouped by their destination constructor, carried through
+    /// Base constructor argument expressions by the constructor that receives them.
+    pub arguments: HashMap<NodeId, Arguments>,
+    /// Evaluated arguments grouped by their destination constructor in call order, carried through
     /// intermediate constructors as extra parameters until their destination is reached.
-    pub forwarded: Vec<(NodeId, Vec<Value<'context>>)>,
-    /// The linearisation index of each contract by definition id.
-    pub positions: HashMap<NodeId, usize>,
-    /// The declared constructor being emitted, or `None` for the synthesized creation entry point.
-    pub current: Option<NodeId>,
+    pub forwarded: Vec<(FunctionDefinition, Vec<Value<'context>>)>,
 }
 
 /// The argument list a base constructor receives.
 pub struct Arguments {
-    /// The base constructor that receives the arguments.
-    pub function: FunctionDefinition,
+    /// The constructor that supplies the arguments, if its contract declares one.
+    pub provider: Option<NodeId>,
     /// The argument list as written.
     pub arguments: ArgumentsDeclaration,
 }
@@ -71,17 +67,10 @@ pub struct Arguments {
 impl<'context> ConstructorBuilder<'context> {
     /// Creates a constructor sequence for the contracts of an object's linearisation.
     pub fn new(contracts: Vec<ContractDefinition>) -> Self {
-        let positions = contracts
-            .iter()
-            .enumerate()
-            .map(|(index, contract)| (contract.node_id(), index))
-            .collect();
         Self {
             contracts: contracts.into_iter(),
             arguments: HashMap::new(),
             forwarded: Vec::new(),
-            positions,
-            current: None,
         }
     }
 
@@ -100,19 +89,6 @@ impl<'context> ConstructorBuilder<'context> {
                 *value = entry.argument(index);
                 index += 1;
             }
-        }
-    }
-
-    /// Extracts the evaluated arguments destined for `target`.
-    pub fn take_arguments(&mut self, target: NodeId) -> Vec<Value<'context>> {
-        if let Some(position) = self
-            .forwarded
-            .iter()
-            .position(|(node_id, _)| *node_id == target)
-        {
-            self.forwarded.remove(position).1
-        } else {
-            Vec::new()
         }
     }
 }
@@ -138,18 +114,17 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
             self.contract.body,
         );
 
-        self.segment.constructor().current = None;
         self.function(entry, &Function::constructor(), |scope| {
             scope.state_variable_initializers();
+            scope.base_constructor_arguments();
             scope.base_constructor_call();
             scope.current_block().r#return(&[], scope);
         });
     }
 
-    /// Collects the base constructor argument lists supplied by `contract` in linearisation order.
+    /// Collects the base constructor argument lists supplied by `contract`.
     fn inheritance_arguments(&mut self, contract: &ContractDefinition) {
         let constructor = contract.constructor();
-        let mut arguments = Vec::new();
         for (base, list) in contract
             .inheritance_types()
             .iter()
@@ -177,29 +152,14 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
                 && let Some(list) = list
                 && let Some(function) = base.constructor()
             {
-                arguments.push((
-                    self.segment
-                        .constructor()
-                        .positions
-                        .get(&base.node_id())
-                        .copied()
-                        .unwrap_or_default(),
+                self.segment.constructor().arguments.insert(
+                    function.node_id(),
                     Arguments {
-                        function,
+                        provider: constructor.as_ref().map(FunctionDefinition::node_id),
                         arguments: ArgumentsDeclaration::PositionalArguments(list),
                     },
-                ));
+                );
             }
-        }
-        if !arguments.is_empty() {
-            arguments.sort_by_key(|(position, _)| *position);
-            let provider = constructor.as_ref().map(FunctionDefinition::node_id);
-            self.segment
-                .constructor()
-                .arguments
-                .entry(provider)
-                .or_default()
-                .extend(arguments.into_iter().map(|(_, argument)| argument));
         }
     }
 
@@ -222,52 +182,79 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
 }
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
-    /// Evaluates base constructor arguments provided here, forwards arguments needed by bases
-    /// below, and emits the call to the next constructor in the linearisation. The conversions of a
-    /// base's arguments and the call to it carry that base constructor's location, since both are
-    /// part of running it.
+    /// Evaluates the base constructor arguments of the whole linearisation into stack slots, each
+    /// list with the parameters of the constructor supplying it bound to that constructor's slots.
+    /// The conversions of a base's arguments carry that base constructor's location, since they
+    /// are part of running it.
+    pub fn base_constructor_arguments(&mut self) {
+        let mut evaluated: Vec<(
+            FunctionDefinition,
+            Vec<(Place<'context>, MlirType<'context>)>,
+        )> = Vec::new();
+        while let Some(constructor) = self.contract.next_constructor() {
+            let places = match self
+                .contract
+                .segment
+                .constructor()
+                .arguments
+                .remove(&constructor.node_id())
+            {
+                Some(argument) => self.nested(|scope| {
+                    if let Some((provider, places)) = evaluated
+                        .iter()
+                        .find(|(base, _)| Some(base.node_id()) == argument.provider)
+                    {
+                        for (parameter, &(place, element_type)) in
+                            provider.parameters().iter().zip(places)
+                        {
+                            if let Some(identifier) = parameter.name() {
+                                scope.environment.define_variable(
+                                    identifier.name(),
+                                    place,
+                                    element_type,
+                                );
+                            }
+                        }
+                    }
+                    scope.at_node(&constructor, |scope| {
+                        scope
+                            .arguments_declaration(&argument.arguments, &constructor.parameters())
+                            .into_iter()
+                            .map(|(_, value)| {
+                                let place = Place::stack(value.r#type(), scope);
+                                place.store(value, scope);
+                                (place, value.r#type())
+                            })
+                            .collect()
+                    })
+                }),
+                None => Vec::new(),
+            };
+            evaluated.push((constructor, places));
+        }
+        for (constructor, places) in evaluated {
+            let values = self.at_node(&constructor, |scope| {
+                places
+                    .into_iter()
+                    .map(|(place, element_type)| place.load(element_type, scope))
+                    .collect()
+            });
+            self.contract
+                .segment
+                .constructor()
+                .forwarded
+                .push((constructor, values));
+        }
+    }
+
+    /// Forwards the arguments needed by bases below and emits the call to the next constructor in
+    /// the linearisation, which carries that base constructor's location.
     pub fn base_constructor_call(&mut self) {
         let constructor = self.contract.segment.constructor();
-        if let Some(arguments) = constructor.arguments.remove(&constructor.current) {
-            for argument in arguments {
-                let values: Vec<Value<'context>> = self.at_node(&argument.function, |scope| {
-                    scope
-                        .arguments_declaration(&argument.arguments, &argument.function.parameters())
-                        .into_iter()
-                        .map(|(_, value)| value)
-                        .collect()
-                });
-                self.contract
-                    .segment
-                    .constructor()
-                    .forwarded
-                    .push((argument.function.node_id(), values));
-            }
-        }
-
-        let Some(callee) = self.contract.next_constructor() else {
+        if constructor.forwarded.is_empty() {
             return;
-        };
-
-        if let Some(arguments) = self.contract.segment.constructor().arguments.remove(&None) {
-            for argument in arguments {
-                let values: Vec<Value<'context>> = self.at_node(&argument.function, |scope| {
-                    scope
-                        .arguments_declaration(&argument.arguments, &argument.function.parameters())
-                        .into_iter()
-                        .map(|(_, value)| value)
-                        .collect()
-                });
-                self.contract
-                    .segment
-                    .constructor()
-                    .forwarded
-                    .push((argument.function.node_id(), values));
-            }
         }
-
-        let constructor = self.contract.segment.constructor();
-        let mut operands = constructor.take_arguments(callee.node_id());
+        let (callee, mut operands) = constructor.forwarded.remove(0);
         operands.extend(
             constructor
                 .forwarded
