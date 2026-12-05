@@ -102,7 +102,7 @@
       "allowedVersions": "<2"
     },
     {
-      "description": "Pin Foundry to 1.9. forge 1.10.0 splits a build into one compiler call per core, each with every source and a share of the output selection, and slang compiles every contract in each call, so seaport runs out of the integration job's 48 GB. PR #979 was the bump. Drop this rule once slang compiles only the selected contracts.",
+      "description": "Pin Foundry to 1.9. forge 1.10.0 splits a build into one compiler call per core, each with every source and a share of the output selection, and slang compiles every contract in each call, so seaport runs out of the integration job's 48 GB. PR #979 was the bump. Drop this rule once a stable Foundry release fixes foundry-rs/foundry#18965.",
       "matchManagers": ["custom.regex"],
       "matchDepNames": ["foundry-rs/foundry"],
       "allowedVersions": "<1.10.0"
