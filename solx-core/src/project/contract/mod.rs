@@ -113,7 +113,6 @@ impl Contract {
         }
         let optimizer = solx_codegen_evm::Optimizer::new(optimizer_settings.clone());
         let optimizer_mode = optimizer_settings.to_string();
-        let spill_area_size = optimizer_settings.spill_area_size();
 
         let output_bytecode = output_selection.is_bytecode_set_for_any();
         let mut object = match (contract_ir, code_segment) {
@@ -176,7 +175,7 @@ impl Contract {
                     ),
                     output_bytecode,
                     false,
-                    optimizer_settings.is_fallback_to_size_active(),
+                    false,
                     &mut profiler,
                 )?;
                 let (immutables_out, metadata_out) = match code_segment {
@@ -222,7 +221,6 @@ impl Contract {
                     code_segment,
                     "ParseBitcode",
                     optimizer_mode.as_str(),
-                    spill_area_size,
                 );
                 let memory_buffer = inkwell::memory_buffer::MemoryBuffer::create_from_memory_range(
                     mlir.bitcode.as_slice(),
@@ -287,7 +285,7 @@ impl Contract {
                         contract_name.name.as_deref(),
                         selector_debug_info,
                     ),
-                    optimizer_settings.is_fallback_to_size_active(),
+                    false,
                     &mut profiler,
                 )?;
                 let (immutables_out, metadata_out) = match code_segment {
@@ -320,7 +318,6 @@ impl Contract {
                         code_segment,
                         "AssembleLink",
                         optimizer_mode.as_str(),
-                        spill_area_size,
                     );
                     object.assemble_and_link(&embedded_objects, linker_symbols);
                     run_assemble_link.borrow_mut().finish();

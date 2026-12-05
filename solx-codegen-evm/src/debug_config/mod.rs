@@ -75,24 +75,10 @@ impl OutputConfig {
     }
 
     ///
-    /// Builds a suffix string from size fallback and spill area parameters.
+    /// Returns the file name suffix of a size fallback build.
     ///
-    fn build_suffix(is_size_fallback: bool, spill_area_size: Option<u64>) -> Option<String> {
-        let mut suffix = String::new();
-        if is_size_fallback {
-            suffix.push_str("size_fallback");
-        }
-        if let Some(size) = spill_area_size {
-            if !suffix.is_empty() {
-                suffix.push('.');
-            }
-            suffix.push_str(format!("s{size}").as_str());
-        }
-        if suffix.is_empty() {
-            None
-        } else {
-            Some(suffix)
-        }
+    fn build_suffix(is_size_fallback: bool) -> Option<&'static str> {
+        is_size_fallback.then_some("size_fallback")
     }
 
     ///
@@ -103,7 +89,6 @@ impl OutputConfig {
         contract_path: &str,
         module: &inkwell::module::Module,
         is_size_fallback: bool,
-        spill_area_size: Option<u64>,
     ) -> anyhow::Result<()> {
         if !self.output_llvm_ir {
             return Ok(());
@@ -111,9 +96,8 @@ impl OutputConfig {
         let llvm_code = module.print_to_string().to_string();
 
         let mut suffix = "unoptimized".to_owned();
-        if let Some(extra) = Self::build_suffix(is_size_fallback, spill_area_size) {
-            suffix.push('.');
-            suffix.push_str(extra.as_str());
+        if is_size_fallback {
+            suffix.push_str(".size_fallback");
         }
 
         let mut file_path = self.output_directory.to_owned();
@@ -133,7 +117,6 @@ impl OutputConfig {
         contract_path: &str,
         module: &inkwell::module::Module,
         is_size_fallback: bool,
-        spill_area_size: Option<u64>,
     ) -> anyhow::Result<()> {
         if !self.output_llvm_ir {
             return Ok(());
@@ -141,9 +124,8 @@ impl OutputConfig {
         let llvm_code = module.print_to_string().to_string();
 
         let mut suffix = "optimized".to_owned();
-        if let Some(extra) = Self::build_suffix(is_size_fallback, spill_area_size) {
-            suffix.push('.');
-            suffix.push_str(extra.as_str());
+        if is_size_fallback {
+            suffix.push_str(".size_fallback");
         }
 
         let mut file_path = self.output_directory.to_owned();
@@ -163,16 +145,14 @@ impl OutputConfig {
         contract_path: &str,
         code: &str,
         is_size_fallback: bool,
-        spill_area_size: Option<u64>,
     ) -> anyhow::Result<()> {
         if !self.output_assembly {
             return Ok(());
         }
-        let suffix = Self::build_suffix(is_size_fallback, spill_area_size);
+        let suffix = Self::build_suffix(is_size_fallback);
 
         let mut file_path = self.output_directory.to_owned();
-        let full_file_name =
-            Self::full_file_name(contract_path, suffix.as_deref(), IRType::EVMAssembly);
+        let full_file_name = Self::full_file_name(contract_path, suffix, IRType::EVMAssembly);
         file_path.push(full_file_name);
         self.write_file(file_path.as_path(), code)?;
 
