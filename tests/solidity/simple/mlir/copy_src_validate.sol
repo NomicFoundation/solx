@@ -1,4 +1,4 @@
-//! { "modes": [ "E" ], "cases": [ {
+//! { "cases": [ {
 //!     "name": "calldata_uint",
 //!     "inputs": [ { "method": "copyUint", "calldata": [ "0x20", "1", "256" ] } ],
 //!     "expected": { "return_data": [], "exception": true }
@@ -44,10 +44,12 @@
 //!     "expected": [ "0xffffffffffffffffffffffffffffffffffffff01" ]
 //! }, {
 //!     "name": "calldata_uint_to_memory",
+//!     "modes": [ "E" ],
 //!     "inputs": [ { "method": "copyUintToMemory", "calldata": [ "0x20", "1", "256" ] } ],
 //!     "expected": [ "0x20", "1", "0" ]
 //! }, {
 //!     "name": "calldata_int_to_memory",
+//!     "modes": [ "E" ],
 //!     "inputs": [ { "method": "copyIntToMemory", "calldata": [ "0x20", "1", "128" ] } ],
 //!     "expected": [ "0x20", "1", "-128" ]
 //! }, {
