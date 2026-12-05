@@ -53,6 +53,26 @@
 //!     "inputs": [ { "method": "copyIntToMemory", "calldata": [ "0x20", "1", "128" ] } ],
 //!     "expected": [ "0x20", "1", "-128" ]
 //! }, {
+//!     "name": "calldata_uint_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawUint", "calldata": [ "0x20", "1", "256" ] } ],
+//!     "expected": [ "256" ]
+//! }, {
+//!     "name": "calldata_bytes_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawBytes", "calldata": [ "0x20", "1", "0x12345678ffffffffffffffffffffffffffffffffffffffffffffffffffffffff" ] } ],
+//!     "expected": [ "0x12345678ffffffffffffffffffffffffffffffffffffffffffffffffffffffff" ]
+//! }, {
+//!     "name": "calldata_enum_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawEnum", "calldata": [ "0x20", "1", "5" ] } ],
+//!     "expected": [ "5" ]
+//! }, {
+//!     "name": "calldata_rows_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawRows", "calldata": [ "0x20", "1", "256", "257" ] } ],
+//!     "expected": [ "256", "257" ]
+//! }, {
 //!     "name": "calldata_struct_to_memory",
 //!     "inputs": [ { "method": "copyStructToMemory", "calldata": [ "0x20", "1", "256", "0" ] } ],
 //!     "expected": { "return_data": [], "exception": true }
@@ -70,8 +90,9 @@ pragma solidity >=0.8.0;
 // calldata element reverts, a dirty memory enum panics, any other dirty memory
 // element is canonicalized, a storage element is sign-extended before it is
 // widened, and a storage element alone in its slot is masked to its storage
-// bytes. A calldata array copied into memory is cleaned element by element,
-// unless its elements are dynamically encoded or structs, which decodes and validates them.
+// bytes. A calldata array of scalars copied into memory is a raw calldatacopy,
+// row by row for static rows: a dirty element stays dirty until the ABI encoder
+// cleans it. A calldata struct is decoded, which validates every member.
 contract Test {
   enum E { A, B, C }
 
@@ -178,5 +199,29 @@ contract Test {
 
   function copyStructToMemory(S[] calldata a) external pure returns (S[] memory) {
     return a;
+  }
+
+  function rawUint(uint8[] calldata a) external pure returns (uint256 r) {
+    uint8[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawBytes(bytes4[] calldata a) external pure returns (uint256 r) {
+    bytes4[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawEnum(E[] calldata a) external pure returns (uint256 r) {
+    E[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawRows(uint8[2][] calldata a) external pure returns (uint256 r0, uint256 r1) {
+    uint8[2][] memory m = a;
+    assembly {
+      let row := mload(add(m, 0x20))
+      r0 := mload(row)
+      r1 := mload(add(row, 0x20))
+    }
   }
 }
