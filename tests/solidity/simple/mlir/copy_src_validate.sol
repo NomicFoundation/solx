@@ -31,6 +31,10 @@
 //!     "inputs": [ { "method": "copyDirtyMemoryBool", "calldata": [] } ],
 //!     "expected": [ "1" ]
 //! }, {
+//!     "name": "memory_enum",
+//!     "inputs": [ { "method": "copyDirtyMemoryEnum", "calldata": [] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
+//! }, {
 //!     "name": "storage_unpacked_int",
 //!     "inputs": [ { "method": "copyDirtyStorage", "calldata": [] } ],
 //!     "expected": [ "0xffffffffffffffffffffffffffffffff01" ]
@@ -45,10 +49,13 @@
 pragma solidity >=0.8.0;
 
 // An array copy into storage reads the source element as its own type: a dirty
-// calldata element reverts, a dirty memory element is canonicalized, a storage
-// element is sign-extended before it is widened, and a storage element alone in
-// its slot is masked to its storage bytes.
+// calldata element reverts, a dirty memory enum panics, any other dirty memory
+// element is canonicalized, a storage element is sign-extended before it is
+// widened, and a storage element alone in its slot is masked to its storage
+// bytes.
 contract Test {
+  enum E { A, B, C }
+
   uint16[] s16;
   int8[] si8;
   int16[] si16;
@@ -57,6 +64,7 @@ contract Test {
   int256[] si256;
   bytes20[] sb20;
   bool[] sb;
+  E[] se;
   int136[] di136;
   bytes20[] db20;
 
@@ -103,6 +111,12 @@ contract Test {
     assembly { mstore(add(a, 32), 0x100) }
     sb = a;
     return sb[0];
+  }
+
+  function copyDirtyMemoryEnum() external {
+    E[] memory a = new E[](1);
+    assembly { mstore(add(a, 32), 3) }
+    se = a;
   }
 
   function copyDirtyStorage() external returns (bytes32 r) {
