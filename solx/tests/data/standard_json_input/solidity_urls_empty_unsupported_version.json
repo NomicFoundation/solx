@@ -1,0 +1,11 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "A.sol": {
+      "urls": []
+    }
+  },
+  "settings": {
+    "solidityVersion": "0.7.6"
+  }
+}

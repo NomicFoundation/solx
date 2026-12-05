@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Error: Solidity version 0.7.6 is not supported. Supported versions are 0.8.0 to 0.8.38.\n",
+      "message": "Solidity version 0.7.6 is not supported. Supported versions are 0.8.0 to 0.8.38.",
+      "severity": "error",
+      "type": "Error"
+    }
+  ],
+  "sources": {}
+}
