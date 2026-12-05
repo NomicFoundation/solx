@@ -56,6 +56,10 @@
 //!     "name": "calldata_struct_to_memory",
 //!     "inputs": [ { "method": "copyStructToMemory", "calldata": [ "0x20", "1", "256", "0" ] } ],
 //!     "expected": { "return_data": [], "exception": true }
+//! }, {
+//!     "name": "calldata_struct_to_memory_clean",
+//!     "inputs": [ { "method": "copyStructToMemory", "calldata": [ "0x20", "1", "1", "2" ] } ],
+//!     "expected": [ "0x20", "1", "1", "2" ]
 //! } ] }
 
 // SPDX-License-Identifier: MIT
