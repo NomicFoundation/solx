@@ -82,7 +82,7 @@ impl Slang {
         }
         let mut output = solx_standard_json::Output::new(&input_json.sources);
         output.errors = diagnostics;
-        if output.has_errors() || input_json.sources.is_empty() {
+        if output.has_errors() {
             return Ok(output);
         }
 

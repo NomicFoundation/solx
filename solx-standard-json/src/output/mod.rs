@@ -30,7 +30,7 @@ pub struct Output {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub contracts: BTreeMap<String, BTreeMap<String, Contract>>,
     /// Source code mapping data.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default)]
     pub sources: BTreeMap<String, Source>,
     /// Compilation errors and warnings.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
