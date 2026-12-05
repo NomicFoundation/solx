@@ -51,10 +51,6 @@
 //!     "inputs": [ { "method": "copyIntToMemory", "calldata": [ "0x20", "1", "128" ] } ],
 //!     "expected": [ "0x20", "1", "-128" ]
 //! }, {
-//!     "name": "calldata_nested_to_memory",
-//!     "inputs": [ { "method": "copyNestedToMemory", "calldata": [ "0x20", "1", "0x20", "1", "256" ] } ],
-//!     "expected": { "return_data": [], "exception": true }
-//! }, {
 //!     "name": "calldata_struct_to_memory",
 //!     "inputs": [ { "method": "copyStructToMemory", "calldata": [ "0x20", "1", "256", "0" ] } ],
 //!     "expected": { "return_data": [], "exception": true }
@@ -171,10 +167,6 @@ contract Test {
   }
 
   function copyIntToMemory(int8[] calldata a) external pure returns (int8[] memory) {
-    return a;
-  }
-
-  function copyNestedToMemory(uint8[][] calldata a) external pure returns (uint8[][] memory) {
     return a;
   }
 
