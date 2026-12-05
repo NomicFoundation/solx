@@ -40,10 +40,6 @@ use crate::scope::source_unit::SourceUnitScope;
 /// Arguments for the next constructor become its declared operands; the remaining values
 /// become extra operands and parameters. On entry, those forwarded values are rebound to
 /// the new block's arguments.
-///
-/// As in legacy solc, the creation entry point runs state variable initializers across the
-/// hierarchy in base-to-derived order before evaluating base constructor arguments or
-/// executing constructor bodies. This applies to both declared and synthesized entry points.
 pub struct ConstructorBuilder<'context> {
     /// The contracts of the object's linearisation, consumed in call order.
     pub contracts: IntoIter<ContractDefinition>,
@@ -140,7 +136,6 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
 
         self.segment.constructor().current = None;
         self.function(entry, &Function::constructor(), |scope| {
-            scope.state_variable_initializers();
             scope.base_constructor_call();
             scope.current_block().r#return(&[], scope);
         });

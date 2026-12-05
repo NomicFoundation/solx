@@ -2,7 +2,7 @@
 
 // CHECK: sol.state_var @{{.*}} loc(#[[VALUE:loc[0-9]*]])
 // CHECK: sol.immutable @{{.*}} loc(#[[START:loc[0-9]*]])
-// CHECK: sol.func @{{.*constructor.*}}
+// CHECK: sol.func @{{.*initializer.*}}
 // CHECK:   sol.addr_of @{{.*}} loc(#[[VALUE]])
 // CHECK:   sol.constant 7 : ui8 loc(#[[SEVEN:loc[0-9]*]])
 // CHECK:   sol.store %{{.*}}Storage{{.*}} loc(#[[VALUE]])
@@ -17,7 +17,7 @@
 // CHECK-DAG: #[[SEVEN]] = loc("{{.*}}debug_location_members.sol":111:28)
 // CHECK-DAG: #[[START]] = loc("{{.*}}debug_location_members.sol":113:5)
 // CHECK-DAG: #[[THREE]] = loc("{{.*}}debug_location_members.sol":113:38)
-// CHECK-DAG: #[[CONTRACT_SP:di_subprogram[0-9]*]] = #llvm.di_subprogram<{{.*}}name = "constructor", linkageName = "constructor", file = #di_file, line = 110, scopeLine = 110, subprogramFlags = "LocalToUnit|Definition", type = #di_subroutine_type, flags = Artificial>
+// CHECK-DAG: #[[CONTRACT_SP:di_subprogram[0-9]*]] = #llvm.di_subprogram<{{.*}}name = "initializer", linkageName = "initializer", file = #di_file, line = 110, scopeLine = 110, subprogramFlags = "LocalToUnit|Definition", type = #di_subroutine_type, flags = Artificial>
 // CHECK: #[[CONTRACT_FN]] = loc(fused<#[[CONTRACT_SP]]>[#[[CONTRACT]]])
 
 // CHECK-DAG: #[[VALUES:loc[0-9]*]] = loc("{{.*}}debug_location_members.sol":114:5)

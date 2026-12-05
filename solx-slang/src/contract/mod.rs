@@ -237,7 +237,10 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
             }
         }
         match self.segment {
-            Segment::Deploy { .. } => self.constructor(),
+            Segment::Deploy { .. } => {
+                self.initializer();
+                self.constructor();
+            }
             Segment::Runtime { indirect_callees } => {
                 for function in self.object.externally_visible_functions() {
                     self.function_definition(&function);
