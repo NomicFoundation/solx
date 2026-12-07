@@ -5,3 +5,8 @@
 [[allow.exact]]
 crate = "pin-project-lite"
 version = "0.2.19"
+
+# serde_json 1.0.157 fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650, published 2026-12-07.
+[[allow.exact]]
+crate = "serde_json"
+version = "1.0.157"
