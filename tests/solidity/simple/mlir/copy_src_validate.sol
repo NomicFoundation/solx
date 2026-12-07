@@ -68,6 +68,11 @@
 //!     "inputs": [ { "method": "rawEnum", "calldata": [ "0x20", "1", "5" ] } ],
 //!     "expected": [ "5" ]
 //! }, {
+//!     "name": "calldata_ext_func_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawExtFunc", "calldata": [ "0x20", "1", "0x1111111111111111111111111111111111111111222222223333333333333333" ] } ],
+//!     "expected": [ "0x1111111111111111111111111111111111111111222222223333333333333333" ]
+//! }, {
 //!     "name": "calldata_rows_raw",
 //!     "modes": [ "E" ],
 //!     "inputs": [ { "method": "rawRows", "calldata": [ "0x20", "1", "256", "257" ] } ],
@@ -213,6 +218,11 @@ contract Test {
 
   function rawEnum(E[] calldata a) external pure returns (uint256 r) {
     E[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawExtFunc(function() external[] calldata a) external pure returns (uint256 r) {
+    function() external[] memory m = a;
     assembly { r := mload(add(m, 0x20)) }
   }
 
