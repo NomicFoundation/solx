@@ -1498,7 +1498,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7ab67060fc6b8ef687992d439ca0fa36e7ed17e9a0b16b25b601e8757df720de"
 dependencies = [
  "data-encoding",
- "syn 2.0.117",
+ "syn 1.0.109",
 ]
 
 [[package]]
@@ -2385,7 +2385,7 @@ dependencies = [
 [[package]]
 name = "inkwell"
 version = "0.7.1"
-source = "git+https://github.com/NomicFoundation/inkwell?rev=f5de87a9f4dff627ea67b369e595e222b14e4e33#f5de87a9f4dff627ea67b369e595e222b14e4e33"
+source = "git+https://github.com/NomicFoundation/inkwell?rev=59be29127a8bacf4790a882f21186b9c9d7672d4#59be29127a8bacf4790a882f21186b9c9d7672d4"
 dependencies = [
  "inkwell_internals",
  "libc",
@@ -2398,7 +2398,7 @@ dependencies = [
 [[package]]
 name = "inkwell_internals"
 version = "0.12.0"
-source = "git+https://github.com/NomicFoundation/inkwell?rev=f5de87a9f4dff627ea67b369e595e222b14e4e33#f5de87a9f4dff627ea67b369e595e222b14e4e33"
+source = "git+https://github.com/NomicFoundation/inkwell?rev=59be29127a8bacf4790a882f21186b9c9d7672d4#59be29127a8bacf4790a882f21186b9c9d7672d4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2681,7 +2681,7 @@ checksum = "6373607a59f0be73a39b6fe456b8192fcc3585f602af20751600e974dd455e77"
 [[package]]
 name = "llvm-sys"
 version = "211.0.0"
-source = "git+https://github.com/NomicFoundation/llvm-sys.rs?rev=cd0a9929dec012bf19361e6a23c2a1214cfbea4d#cd0a9929dec012bf19361e6a23c2a1214cfbea4d"
+source = "git+https://github.com/NomicFoundation/llvm-sys.rs?rev=f2406fa3bf57e779929b1336998452b68c9a22b2#f2406fa3bf57e779929b1336998452b68c9a22b2"
 dependencies = [
  "anyhow",
  "cc",
@@ -4416,9 +4416,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "foldhash 0.2.0",
  "indexmap 2.14.2",
@@ -5228,7 +5228,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.52.0",
