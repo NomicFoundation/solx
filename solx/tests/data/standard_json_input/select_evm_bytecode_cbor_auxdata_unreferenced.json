@@ -1,0 +1,21 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "A": {
+      "content": "// SPDX-License-Identifier: Unlicensed\npragma solidity >=0.8.0;\ncontract Child {\n    uint256 public x;\n    constructor(uint256 _x) { x = _x; }\n}\ncontract Factory {\n    function create(uint256 v) external returns (address) {\n        if (v != v) {\n            return address(new Child(v));\n        }\n        return address(0);\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "optimizer": {
+      "enabled": true
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "evm.bytecode.cborAuxdata",
+          "evm.deployedBytecode.cborAuxdata"
+        ]
+      }
+    }
+  }
+}
