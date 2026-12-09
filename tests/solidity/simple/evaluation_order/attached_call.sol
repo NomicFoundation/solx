@@ -10,15 +10,29 @@
 //!     "name": "library_receiver_storage",
 //!     "inputs": [ { "method": "libraryReceiverStorage", "calldata": [] } ],
 //!     "expected": [ "1" ]
+//! }, {
+//!     "name": "receiver_enum",
+//!     "inputs": [ { "method": "receiverEnum", "calldata": [] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
+//! }, {
+//!     "name": "library_receiver_enum",
+//!     "inputs": [ { "method": "libraryReceiverEnum", "calldata": [] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
 //! } ], "libraries": { "attached_call.sol": { "Linked": "Linked" } } }
 
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.8.0;
 
+enum Choice { First, Second }
+
 library Pairs {
     function pair(uint256 x, uint256 y) internal pure returns (uint256) {
         return x * 10 + y;
+    }
+
+    function ordinal(Choice) internal pure returns (uint256) {
+        return 7;
     }
 }
 
@@ -29,6 +43,10 @@ library Linked {
 
     function count(uint256[] memory self, uint256) public pure returns (uint256) {
         return self.length;
+    }
+
+    function linkedOrdinal(Choice, uint256) public pure returns (uint256) {
+        return 7;
     }
 }
 
@@ -67,5 +85,21 @@ contract Test {
         delete stored;
         stored.push(1);
         return stored.count(grow());
+    }
+
+    function receiverEnum() public pure returns (uint256) {
+        Choice dirty;
+        assembly {
+            dirty := 2
+        }
+        return dirty.ordinal();
+    }
+
+    function libraryReceiverEnum() public pure returns (uint256) {
+        Choice dirty;
+        assembly {
+            dirty := 2
+        }
+        return dirty.linkedOrdinal(fail());
     }
 }
