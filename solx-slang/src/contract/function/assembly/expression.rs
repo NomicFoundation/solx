@@ -239,6 +239,7 @@ impl<'function, 'contract, 'source_unit, 'context>
             BuiltIn::YulTimestamp => vec![Word::timestamp(self)],
             BuiltIn::YulNumber => vec![Word::number(self)],
             BuiltIn::YulPrevrandao => vec![Word::prevrandao(self)],
+            BuiltIn::YulDifficulty => vec![Word::difficulty(self)],
             BuiltIn::YulBlockhash => vec![Word::blockhash(arguments[0], self)],
             BuiltIn::YulBlobhash => vec![Word::blobhash(arguments[0], self)],
             built_in => unreachable!("{built_in:?} is not a Yul builtin here"),

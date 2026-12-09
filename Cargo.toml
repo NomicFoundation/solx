@@ -60,7 +60,7 @@ alloy-primitives = "1.6"
 [workspace.dependencies.slang_solidity_v2]
 git = "https://github.com/NomicFoundation/slang.git"
 # TODO: pin to a release tag instead of a revision.
-rev = "a2f434b4296c173dca6a28c9d6f4f303619f297d"
+rev = "37aeeea727087ef1a36fd61c27d49a78ddbf5934"
 
 # MLIR
 [workspace.dependencies.melior]

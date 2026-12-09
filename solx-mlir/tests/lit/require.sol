@@ -21,7 +21,12 @@
 // CHECK:   sol.require %[[COND]], "must be at least one"{{$}}
 
 // CHECK: sol.func @{{.*check_named_arguments.*}}
-// CHECK:   sol.require %{{.*}}, "MyErr(uint256,uint256)"(%{{.*}}, %{{.*}} : ui256, ui256) {call}
+// CHECK:   %[[OK:.*]] = sol.load
+// CHECK:   %[[CA:.*]] = sol.constant 11
+// CHECK:   %[[A:.*]] = sol.cast %[[CA]]
+// CHECK:   %[[CB:.*]] = sol.constant 99
+// CHECK:   %[[B:.*]] = sol.cast %[[CB]]
+// CHECK:   sol.require %[[OK]], "MyErr(uint256,uint256)"(%[[A]], %[[B]] : ui256, ui256) {call}
 
 error MyError(uint256 x);
 

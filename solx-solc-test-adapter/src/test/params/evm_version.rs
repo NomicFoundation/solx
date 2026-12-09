@@ -12,7 +12,7 @@ use regex::Regex;
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum EVMVersion {
     /// Every supported version: not specified, bounded from below by an unsupported one that
-    /// predates Cancun, or bounded from above by one after Osaka.
+    /// predates the Istanbul floor, or bounded from above by one after Osaka.
     #[default]
     Any,
     /// Equals specified.
@@ -26,7 +26,7 @@ pub enum EVMVersion {
     /// Lesser or equals than specified.
     LesserEquals(solx_utils::EVMVersion),
     /// No supported version: equal to an unsupported one, bounded from above by one that
-    /// predates Cancun, or bounded from below by one after Osaka.
+    /// predates the Istanbul floor, or bounded from below by one after Osaka.
     Unsatisfiable,
 }
 
@@ -51,18 +51,11 @@ impl EVMVersion {
     /// version does.
     ///
     pub fn newest_matching(&self) -> Option<solx_utils::EVMVersion> {
-        [
-            solx_utils::EVMVersion::Cancun,
-            solx_utils::EVMVersion::Prague,
-            solx_utils::EVMVersion::Osaka,
-        ]
-        .into_iter()
-        .rev()
-        .find(|version| self.matches(version))
+        solx_utils::EVMVersion::ALL
+            .into_iter()
+            .rev()
+            .find(|version| self.matches(version))
     }
-
-    /// The upstream EVM versions after Osaka, the newest supported one.
-    const AFTER_OSAKA: [&'static str; 2] = ["amsterdam", "@future"];
 }
 
 impl TryFrom<&str> for EVMVersion {
@@ -84,10 +77,10 @@ impl TryFrom<&str> for EVMVersion {
             .expect("capture group 2 always present in matched pattern")
             .as_str();
 
-        let is_after_osaka = Self::AFTER_OSAKA.contains(&version);
+        let is_future = solx_utils::EVMVersion::is_unsupported_future_fork(version);
         Ok(match (symbol, solx_utils::EVMVersion::from_str(version)) {
-            ("=" | ">" | ">=", Err(_)) if is_after_osaka => EVMVersion::Unsatisfiable,
-            ("<" | "<=", Err(_)) if is_after_osaka => EVMVersion::Any,
+            (">" | ">=", Err(_)) if is_future => EVMVersion::Unsatisfiable,
+            ("<" | "<=", Err(_)) if is_future => EVMVersion::Any,
             (">" | ">=", Err(_)) => EVMVersion::Any,
             ("=", Ok(version)) => EVMVersion::Equals(version),
             (">", Ok(version)) => EVMVersion::Greater(version),
@@ -116,7 +109,7 @@ mod tests {
     }
 
     #[test]
-    fn lower_bound_below_cancun_resolves_to_osaka() {
+    fn lower_bound_below_the_floor_resolves_to_osaka() {
         assert_eq!(
             newest_matching(">=byzantium"),
             Some(solx_utils::EVMVersion::Osaka)
@@ -132,8 +125,11 @@ mod tests {
     }
 
     #[test]
-    fn equality_to_unsupported_version_matches_nothing() {
-        assert_eq!(newest_matching("=shanghai"), None);
+    fn equality_to_a_pre_cancun_version_resolves() {
+        assert_eq!(
+            newest_matching("=shanghai"),
+            Some(solx_utils::EVMVersion::Shanghai)
+        );
     }
 
     #[test]
@@ -155,7 +151,12 @@ mod tests {
     }
 
     #[test]
-    fn upper_bound_below_cancun_matches_nothing() {
+    fn equality_to_a_below_floor_version_matches_nothing() {
+        assert_eq!(newest_matching("=byzantium"), None);
+    }
+
+    #[test]
+    fn upper_bound_below_the_floor_matches_nothing() {
         assert_eq!(newest_matching("<byzantium"), None);
     }
 }

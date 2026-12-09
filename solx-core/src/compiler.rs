@@ -91,7 +91,6 @@ impl<'arguments> Compiler<'arguments> {
                 self.arguments.libraries.as_slice(),
                 &output_selection,
                 messages,
-                self.arguments.evm_version,
                 metadata_hash_type,
                 append_cbor,
                 optimizer_settings,
@@ -166,7 +165,6 @@ impl<'arguments> Compiler<'arguments> {
         libraries: &[String],
         output_selection: &solx_standard_json::InputSelection,
         messages: Arc<Mutex<Vec<solx_standard_json::OutputError>>>,
-        evm_version: Option<solx_utils::EVMVersion>,
         metadata_hash_type: solx_utils::MetadataHashType,
         append_cbor: bool,
         optimizer_settings: solx_codegen_evm::OptimizerSettings,
@@ -187,7 +185,6 @@ impl<'arguments> Compiler<'arguments> {
         let mut build = project.compile_to_evm(
             messages,
             output_selection,
-            evm_version,
             metadata_hash_type,
             append_cbor,
             optimizer_settings,
@@ -270,7 +267,6 @@ impl<'arguments> Compiler<'arguments> {
         let mut build = project.compile_to_evm(
             messages,
             &input.settings.output_selection,
-            evm_version,
             metadata_hash_type,
             append_cbor,
             optimizer_settings.clone(),
@@ -378,7 +374,6 @@ impl<'arguments> Compiler<'arguments> {
         let build = project.compile_to_evm(
             messages,
             &input.settings.output_selection,
-            input.settings.evm_version,
             metadata_hash_type,
             append_cbor,
             optimizer_settings.clone(),

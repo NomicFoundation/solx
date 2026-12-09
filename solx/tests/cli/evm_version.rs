@@ -19,6 +19,11 @@ fn missing() -> anyhow::Result<()> {
     Ok(())
 }
 
+#[test_case(solx_utils::EVMVersion::Istanbul)]
+#[test_case(solx_utils::EVMVersion::Berlin)]
+#[test_case(solx_utils::EVMVersion::London)]
+#[test_case(solx_utils::EVMVersion::Paris)]
+#[test_case(solx_utils::EVMVersion::Shanghai)]
 #[test_case(solx_utils::EVMVersion::Cancun)]
 #[test_case(solx_utils::EVMVersion::Prague)]
 #[test_case(solx_utils::EVMVersion::Osaka)]
@@ -157,12 +162,12 @@ fn standard_json() -> anyhow::Result<()> {
 }
 
 #[test]
-fn too_old() -> anyhow::Result<()> {
+fn below_the_istanbul_floor() -> anyhow::Result<()> {
     crate::common::setup()?;
 
     let args = &[
         "--evm-version",
-        "shanghai",
+        "petersburg",
         "--bin",
         crate::common::TEST_SOLIDITY_CONTRACT,
     ];
@@ -175,13 +180,65 @@ fn too_old() -> anyhow::Result<()> {
     Ok(())
 }
 
+#[test_case("0.8.20", "cancun")]
+#[test_case("0.8.26", "prague")]
+#[test_case("0.8.28", "osaka")]
+fn not_selectable_at_the_solidity_version(
+    solidity_version: &str,
+    evm_version: &str,
+) -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let args = &[
+        "--solidity-version",
+        solidity_version,
+        "--evm-version",
+        evm_version,
+        "--bin",
+        crate::common::TEST_SOLIDITY_CONTRACT,
+    ];
+
+    let result = crate::cli::execute_solx(args)?;
+    result
+        .failure()
+        .stderr(predicate::str::contains("is not selectable with Solidity"));
+
+    Ok(())
+}
+
+#[test_case("0.8.24", "cancun")]
+#[test_case("0.8.27", "prague")]
+#[test_case("0.8.29", "osaka")]
+fn newly_selectable_at_the_solidity_version(
+    solidity_version: &str,
+    evm_version: &str,
+) -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let args = &[
+        "--solidity-version",
+        solidity_version,
+        "--evm-version",
+        evm_version,
+        "--bin",
+        crate::common::TEST_SOLIDITY_CONTRACT,
+    ];
+
+    let result = crate::cli::execute_solx(args)?;
+    result
+        .success()
+        .stdout(predicate::str::contains("Binary:\n"));
+
+    Ok(())
+}
+
 #[test]
-fn standard_json_too_old() -> anyhow::Result<()> {
+fn standard_json_below_the_istanbul_floor() -> anyhow::Result<()> {
     crate::common::setup()?;
 
     let args = &[
         "--standard-json",
-        crate::common::standard_json!("evm_version_too_old.json"),
+        crate::common::standard_json!("evm_version_below_the_istanbul_floor.json"),
     ];
 
     let result = crate::cli::execute_solx(args)?;
