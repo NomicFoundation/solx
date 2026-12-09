@@ -24,16 +24,9 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         arguments: &ArgumentsDeclaration,
         parameters: &Parameters,
     ) -> Vec<(Parameter, Value<'context>)> {
-        let ordered: Vec<Expression> = match arguments {
-            ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
-            ArgumentsDeclaration::NamedArguments(named) => Self::named_arguments(
-                named,
-                parameters.iter().map(|parameter| parameter.node_id()),
-            ),
-        };
         parameters
             .iter()
-            .zip(ordered)
+            .zip(Self::ordered_arguments(arguments, parameters))
             .map(|(parameter, argument)| {
                 let parameter_type = self.typing(parameter.get_type());
                 let value = self.converted(&argument, parameter_type);
@@ -82,6 +75,20 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
                 }
             })
             .collect()
+    }
+
+    /// The arguments of a call-shaped construct in its definition's parameter order.
+    pub fn ordered_arguments(
+        arguments: &ArgumentsDeclaration,
+        parameters: &Parameters,
+    ) -> Vec<Expression> {
+        match arguments {
+            ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
+            ArgumentsDeclaration::NamedArguments(named) => Self::named_arguments(
+                named,
+                parameters.iter().map(|parameter| parameter.node_id()),
+            ),
+        }
     }
 
     /// The named argument list of a call, reordered into the targets' declaration order through

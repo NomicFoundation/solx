@@ -2,10 +2,8 @@
 //! The `emit` event statement.
 //!
 
-use slang_solidity_v2::ast::ArgumentsDeclaration;
 use slang_solidity_v2::ast::Definition;
 use slang_solidity_v2::ast::EmitStatement;
-use slang_solidity_v2::ast::Expression;
 
 use solx_mlir::Value;
 
@@ -19,14 +17,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         let Some(Definition::Event(event)) = node.event().resolve_to_definition() else {
             unreachable!("emit target resolves to an event definition");
         };
+        let arguments = Self::ordered_arguments(&node.arguments(), &event.parameters());
         let parameters: Vec<_> = event.parameters().iter().collect();
-        let arguments: Vec<Expression> = match node.arguments() {
-            ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
-            ArgumentsDeclaration::NamedArguments(named) => Self::named_arguments(
-                &named,
-                parameters.iter().map(|parameter| parameter.node_id()),
-            ),
-        };
         let mut indexed = Vec::new();
         for (parameter, argument) in parameters.iter().zip(&arguments).rev() {
             if parameter.is_indexed() {
