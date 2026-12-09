@@ -286,7 +286,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// Evaluates both operands right-first for legacy compatibility, converts them to the binder's
-    /// common type, and returns them in source order.
+    /// common type as `cleaned` does, and returns them in source order.
     pub fn converted_operands(
         &mut self,
         slang_type: Option<Type>,
@@ -294,8 +294,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         right: &Expression,
     ) -> (Value<'context>, Value<'context>) {
         let result_type = self.typing(slang_type);
-        let right = self.converted(right, result_type);
-        let left = self.converted(left, result_type);
+        let right = self.cleaned(right, result_type);
+        let left = self.cleaned(left, result_type);
         (left, right)
     }
 
@@ -331,6 +331,21 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
                 None => vec![self.expression(node)],
             },
         }
+    }
+
+    /// Emits an expression converted to `target_type` as `converted` does, an enum range-checked
+    /// even at its own type, for the operands of a comparison, the elements of an array literal and
+    /// the receiver of an attached call.
+    pub fn cleaned(
+        &mut self,
+        expression: &Expression,
+        target_type: MlirType<'context>,
+    ) -> Value<'context> {
+        let value = self.converted(expression, target_type);
+        if target_type.is_enum() {
+            return value.enum_cast(target_type, self);
+        }
+        value
     }
 
     /// The definition a bare (`E`) or namespace-qualified (`Lib.E`) name resolves to.

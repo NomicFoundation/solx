@@ -939,6 +939,7 @@ impl Contract {
             selector_function_debug_data,
             selector_generated_sources,
             selector_immutable_references,
+            selector_cbor_auxdata,
         ) = match code_segment {
             solx_utils::CodeSegment::Deploy => (
                 solx_standard_json::InputSelector::BytecodeObject,
@@ -951,6 +952,7 @@ impl Contract {
                 solx_standard_json::InputSelector::BytecodeFunctionDebugData,
                 solx_standard_json::InputSelector::BytecodeGeneratedSources,
                 None,
+                solx_standard_json::InputSelector::BytecodeCBORAuxdata,
             ),
             solx_utils::CodeSegment::Runtime => (
                 solx_standard_json::InputSelector::RuntimeBytecodeObject,
@@ -963,6 +965,7 @@ impl Contract {
                 solx_standard_json::InputSelector::RuntimeBytecodeFunctionDebugData,
                 solx_standard_json::InputSelector::RuntimeBytecodeGeneratedSources,
                 Some(solx_standard_json::InputSelector::RuntimeBytecodeImmutableReferences),
+                solx_standard_json::InputSelector::RuntimeBytecodeCBORAuxdata,
             ),
         };
 
@@ -1078,6 +1081,39 @@ impl Contract {
                         .and_then(|object| object.immutables.clone())
                         .unwrap_or_default()
                 }),
+            // cbor_auxdata
+            if is_bytecode_linked
+                && output_selection.check_selection(path, name, selector_cbor_auxdata)
+            {
+                Some(
+                    object_result
+                        .as_ref()
+                        .and_then(|result| result.as_ref().ok())
+                        .map(|object| {
+                            let mut cbor_auxdata: BTreeMap<
+                                String,
+                                Vec<solx_standard_json::OutputContractEVMBytecodeCBORAuxdata>,
+                            > = BTreeMap::new();
+                            let bytecode = object.bytecode.as_deref().expect(
+                                "Bytecode is emitted whenever its CBOR trailers are selected",
+                            );
+                            for entry in object.cbor_auxdata.iter() {
+                                let bytes = &bytecode
+                                    [entry.offset as usize..(entry.offset + entry.length) as usize];
+                                cbor_auxdata.entry(entry.contract_name.clone()).or_default().push(
+                                    solx_standard_json::OutputContractEVMBytecodeCBORAuxdata::new(
+                                        entry.offset,
+                                        bytes,
+                                    ),
+                                );
+                            }
+                            cbor_auxdata
+                        })
+                        .unwrap_or_default(),
+                )
+            } else {
+                None
+            },
         )
     }
 }
