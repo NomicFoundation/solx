@@ -42,6 +42,49 @@
 //!     "name": "storage_unpacked_bytes",
 //!     "inputs": [ { "method": "copyDirtyStorageBytes", "calldata": [] } ],
 //!     "expected": [ "0xffffffffffffffffffffffffffffffffffffff01" ]
+//! }, {
+//!     "name": "calldata_uint_to_memory",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "copyUintToMemory", "calldata": [ "0x20", "1", "256" ] } ],
+//!     "expected": [ "0x20", "1", "0" ]
+//! }, {
+//!     "name": "calldata_int_to_memory",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "copyIntToMemory", "calldata": [ "0x20", "1", "128" ] } ],
+//!     "expected": [ "0x20", "1", "-128" ]
+//! }, {
+//!     "name": "calldata_uint_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawUint", "calldata": [ "0x20", "1", "256" ] } ],
+//!     "expected": [ "256" ]
+//! }, {
+//!     "name": "calldata_bytes_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawBytes", "calldata": [ "0x20", "1", "0x12345678ffffffffffffffffffffffffffffffffffffffffffffffffffffffff" ] } ],
+//!     "expected": [ "0x12345678ffffffffffffffffffffffffffffffffffffffffffffffffffffffff" ]
+//! }, {
+//!     "name": "calldata_enum_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawEnum", "calldata": [ "0x20", "1", "5" ] } ],
+//!     "expected": [ "5" ]
+//! }, {
+//!     "name": "calldata_ext_func_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawExtFunc", "calldata": [ "0x20", "1", "0x1111111111111111111111111111111111111111222222223333333333333333" ] } ],
+//!     "expected": [ "0x1111111111111111111111111111111111111111222222223333333333333333" ]
+//! }, {
+//!     "name": "calldata_rows_raw",
+//!     "modes": [ "E" ],
+//!     "inputs": [ { "method": "rawRows", "calldata": [ "0x20", "1", "256", "257" ] } ],
+//!     "expected": [ "256", "257" ]
+//! }, {
+//!     "name": "calldata_struct_to_memory",
+//!     "inputs": [ { "method": "copyStructToMemory", "calldata": [ "0x20", "1", "256", "0" ] } ],
+//!     "expected": { "return_data": [], "exception": true }
+//! }, {
+//!     "name": "calldata_struct_to_memory_clean",
+//!     "inputs": [ { "method": "copyStructToMemory", "calldata": [ "0x20", "1", "1", "2" ] } ],
+//!     "expected": [ "0x20", "1", "1", "2" ]
 //! } ] }
 
 // SPDX-License-Identifier: MIT
@@ -52,9 +95,15 @@ pragma solidity >=0.8.0;
 // calldata element reverts, a dirty memory enum panics, any other dirty memory
 // element is canonicalized, a storage element is sign-extended before it is
 // widened, and a storage element alone in its slot is masked to its storage
-// bytes.
+// bytes. A calldata array of scalars copied into memory is a raw calldatacopy,
+// row by row for static rows: a dirty element stays dirty until the ABI encoder
+// cleans it. A calldata struct is decoded, which validates every member.
 contract Test {
   enum E { A, B, C }
+
+  struct S {
+    uint8[2] values;
+  }
 
   uint16[] s16;
   int8[] si8;
@@ -142,6 +191,47 @@ contract Test {
     assembly {
       mstore(0, db20.slot)
       r := sload(keccak256(0, 32))
+    }
+  }
+
+  function copyUintToMemory(uint8[] calldata a) external pure returns (uint8[] memory) {
+    return a;
+  }
+
+  function copyIntToMemory(int8[] calldata a) external pure returns (int8[] memory) {
+    return a;
+  }
+
+  function copyStructToMemory(S[] calldata a) external pure returns (S[] memory) {
+    return a;
+  }
+
+  function rawUint(uint8[] calldata a) external pure returns (uint256 r) {
+    uint8[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawBytes(bytes4[] calldata a) external pure returns (uint256 r) {
+    bytes4[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawEnum(E[] calldata a) external pure returns (uint256 r) {
+    E[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawExtFunc(function() external[] calldata a) external pure returns (uint256 r) {
+    function() external[] memory m = a;
+    assembly { r := mload(add(m, 0x20)) }
+  }
+
+  function rawRows(uint8[2][] calldata a) external pure returns (uint256 r0, uint256 r1) {
+    uint8[2][] memory m = a;
+    assembly {
+      let row := mload(add(m, 0x20))
+      r0 := mload(row)
+      r1 := mload(add(row, 0x20))
     }
   }
 }
