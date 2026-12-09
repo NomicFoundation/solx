@@ -7,6 +7,10 @@
 //!     "inputs": [ { "method": "libraryReceiverCalldata", "calldata": [ "0x20", "1", "0xffffffff" ] } ],
 //!     "expected": { "return_data": [], "exception": true }
 //! }, {
+//!     "name": "library_receiver_storage",
+//!     "inputs": [ { "method": "libraryReceiverStorage", "calldata": [] } ],
+//!     "expected": [ "1" ]
+//! }, {
 //!     "name": "receiver_enum",
 //!     "inputs": [ { "method": "receiverEnum", "calldata": [] } ],
 //!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
@@ -37,6 +41,10 @@ library Linked {
         return self.length;
     }
 
+    function count(uint256[] memory self, uint256) public pure returns (uint256) {
+        return self.length;
+    }
+
     function linkedOrdinal(Choice, uint256) public pure returns (uint256) {
         return 7;
     }
@@ -47,6 +55,7 @@ contract Test {
     using Linked for *;
 
     uint256 order;
+    uint256[] stored;
 
     function t(uint256 n) internal returns (uint256) {
         order = order * 10 + n;
@@ -57,6 +66,11 @@ contract Test {
         revert("fail");
     }
 
+    function grow() internal returns (uint256) {
+        stored.push(7);
+        return 0;
+    }
+
     function receiver() public returns (uint256, uint256) {
         order = 0;
         uint256 result = t(1).pair(t(2));
@@ -65,6 +79,12 @@ contract Test {
 
     function libraryReceiverCalldata(string[] calldata values) public pure returns (uint256) {
         return values.size(fail());
+    }
+
+    function libraryReceiverStorage() public returns (uint256) {
+        delete stored;
+        stored.push(1);
+        return stored.count(grow());
     }
 
     function receiverEnum() public pure returns (uint256) {
