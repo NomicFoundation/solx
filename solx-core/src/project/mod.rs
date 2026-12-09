@@ -250,7 +250,6 @@ impl Project {
         self,
         messages: Arc<Mutex<Vec<solx_standard_json::OutputError>>>,
         output_selection: &solx_standard_json::InputSelection,
-        evm_version: Option<solx_utils::EVMVersion>,
         metadata_hash_type: solx_utils::MetadataHashType,
         append_cbor: bool,
         optimizer_settings: solx_codegen_evm::OptimizerSettings,
@@ -263,7 +262,6 @@ impl Project {
             ast_jsons,
         } = self;
         let pool = EVMProcessPool::new(EVMProcessSession::new(
-            evm_version,
             output_selection.clone(),
             llvm_options.clone(),
             output_config,
