@@ -334,8 +334,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// Emits an expression converted to `target_type` as `converted` does, an enum range-checked
-    /// even at its own type, for the operands of a comparison, the elements of an array literal and
-    /// the receiver of an attached call.
+    /// even at its own type, for the operands of a comparison, the elements of an array literal,
+    /// the receiver of an attached call and an indexed event argument.
     pub fn cleaned(
         &mut self,
         expression: &Expression,

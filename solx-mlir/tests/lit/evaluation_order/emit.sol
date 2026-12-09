@@ -12,6 +12,11 @@
 // CHECK:   %[[FIRST:.*]] = sol.call @"t(uint256)_{{[0-9]+}}"
 // CHECK:   sol.emit "Indexed(uint256,uint256)" indexed = [%[[FIRST]], %[[SECOND]]]
 
+// CHECK: sol.func @{{.*indexedEnum.*}}
+// CHECK:   %[[ENUM:.*]] = sol.enum_cast %{{.*}} : !sol.enum<1> to !sol.enum<1>
+// CHECK:   %[[ENUM_VALUE:.*]] = sol.call @{{.*fail.*}}
+// CHECK:   sol.emit "Chosen(uint256,uint8)" indexed = [%[[ENUM_VALUE]], %[[ENUM]]]
+
 // CHECK: sol.func @{{.*indexedReference.*}}
 // CHECK:   %[[REFERENCE_TOPIC:.*]] = "sol.keccak256"(%{{.*}}) : (!sol.array<? x ui256, Memory>) -> !sol.fixedbytes<32>
 // CHECK:   %[[REFERENCE_VALUE:.*]] = sol.call @{{.*mutate.*}}
