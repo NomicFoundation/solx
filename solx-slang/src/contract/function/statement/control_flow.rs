@@ -98,14 +98,12 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// its effect.
     pub fn return_statement(&mut self, node: &ReturnStatement) {
         let values = match node.expression() {
-            Some(expression) if !self.return_types.is_empty() => {
-                let targets: Vec<_> = self.return_types.iter().copied().map(Some).collect();
-                self.evaluated_values(&expression, &targets)
-                    .into_iter()
-                    .zip(self.return_types.clone())
-                    .map(|(value, return_type)| value.convert(return_type, self))
-                    .collect()
-            }
+            Some(expression) if !self.return_types.is_empty() => self
+                .evaluated_values(&expression)
+                .into_iter()
+                .zip(self.return_types.clone())
+                .map(|(evaluated, return_type)| self.converted_evaluated(evaluated, return_type))
+                .collect(),
             Some(expression) => {
                 self.expression_effect(&expression);
                 Vec::new()
