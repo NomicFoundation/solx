@@ -5,7 +5,7 @@
 // CHECK: sol.immutable @"[[FROZEN:[0-9]+]]" index 0 : ui256
 // CHECK: sol.state_var @{{.*}}leaf{{.*}} slot 1 offset 0 : ui256
 // CHECK: sol.immutable @"[[PINNED:[0-9]+]]" index 1 : ui256
-// CHECK: sol.func @{{.*}}() attributes {kind = #{{.*}}Constructor
+// CHECK: sol.func @{{.*}}() attributes {kind = #{{.*}}Initializer
 // CHECK:   sol.addr_of @{{.*}}base{{.*}} : !sol.ptr<ui256, Storage>
 // CHECK:   sol.store
 // CHECK:   sol.addr_of @"[[FROZEN]]" : !sol.ptr<ui256, Immutable>
