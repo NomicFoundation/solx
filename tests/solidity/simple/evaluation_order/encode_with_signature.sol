@@ -10,6 +10,10 @@
 //!     "name": "abort_order",
 //!     "inputs": [ { "method": "abortOrder", "calldata": [] } ],
 //!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
+//! }, {
+//!     "name": "long_storage_signature",
+//!     "inputs": [ { "method": "longStorageSignature", "calldata": [] } ],
+//!     "expected": [ "32", "36", "0x0142ace400000000000000000000000000000000000000000000000000000000", "0x0000000600000000000000000000000000000000000000000000000000000000" ]
 //! } ] }
 
 // SPDX-License-Identifier: MIT
@@ -20,6 +24,7 @@ contract Test {
     enum Choice { First, Second }
 
     string signature = "f(uint256)";
+    string longSignature = "ffffffffffffffffffffffffffffffff(uint256)";
 
     function rename() internal returns (uint256) {
         signature = "g(uint256)";
@@ -28,6 +33,15 @@ contract Test {
 
     function storageSignature() public returns (bytes memory) {
         return abi.encodeWithSignature(signature, rename());
+    }
+
+    function renameLong() internal returns (uint256) {
+        longSignature = "gggggggggggggggggggggggggggggggg(uint256)";
+        return 6;
+    }
+
+    function longStorageSignature() public returns (bytes memory) {
+        return abi.encodeWithSignature(longSignature, renameLong());
     }
 
     function mutate(string memory s) internal pure returns (uint256) {
