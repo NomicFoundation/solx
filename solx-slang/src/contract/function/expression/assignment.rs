@@ -29,14 +29,17 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
 
         if let Some(Type::Tuple(_)) = &left_type {
             let values: Vec<_> = self
-                .expression_values(&right)
+                .evaluated_values(&right)
                 .into_iter()
                 .zip(self.expression_types(&left))
-                .map(|(value, target)| match target {
-                    Some(target) if target.data_location() == solx_utils::DataLocation::Memory => {
-                        value.convert(target, self)
+                .map(|((expression, value), target)| match (value, target) {
+                    (value, Some(target))
+                        if target.data_location() == solx_utils::DataLocation::Memory =>
+                    {
+                        self.converted_evaluated((expression, value), target)
                     }
-                    _ => value,
+                    (Some(value), _) => value,
+                    (None, _) => self.expression(&expression),
                 })
                 .collect();
             let places = self.expression_places(&left);
