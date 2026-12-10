@@ -41,6 +41,9 @@ impl<'context> Function<'context> {
     /// The `mlir_name` of a synthesized parameterless constructor.
     pub const CONSTRUCTOR_NAME: &'static str = "@constructor()";
 
+    /// The `mlir_name` of the function running the state variable initializers.
+    pub const INITIALIZER_NAME: &'static str = "@initializer()";
+
     /// Records a function's mangled name and interned signature.
     pub fn new(mlir_name: String, function_type: FunctionType<'context>) -> Self {
         Self {
@@ -52,6 +55,11 @@ impl<'context> Function<'context> {
     /// The signature of a synthesized parameterless constructor.
     pub fn constructor() -> Self {
         Self::new(Self::CONSTRUCTOR_NAME.to_owned(), FunctionType::default())
+    }
+
+    /// The signature of the function running the state variable initializers.
+    pub fn initializer() -> Self {
+        Self::new(Self::INITIALIZER_NAME.to_owned(), FunctionType::default())
     }
 
     /// Emits this definition, a `sol.modifier` for a modifier and a `sol.func` otherwise, and

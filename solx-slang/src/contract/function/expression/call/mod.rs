@@ -73,7 +73,7 @@ pub enum Call {
     /// function rather than the override the object would resolve.
     Qualified(FunctionDefinition),
     /// An attached call to a selectorless library or free function: the receiver leads the
-    /// argument list of an internal `sol.call`.
+    /// argument list of an internal `sol.call` and is evaluated after the rest of it.
     Attached(Expression, FunctionDefinition),
     /// A call through a function-typed value, internal or external.
     FunctionPointer(Expression, FunctionType),
@@ -160,9 +160,13 @@ impl Call {
             }
             Self::Qualified(function_definition) => scope.call(&function_definition, &arguments),
             Self::Attached(receiver, function_definition) => {
-                let operands: Vec<Expression> =
-                    std::iter::once(receiver).chain(arguments).collect();
-                scope.call(&function_definition, &operands)
+                let signature = scope.contract.function_definition(&function_definition);
+                let parameters = &signature.function_type.parameters;
+                let converted = scope.converted_arguments(&arguments, &parameters[1..]);
+                let operands: Vec<_> = std::iter::once(scope.cleaned(&receiver, parameters[0]))
+                    .chain(converted)
+                    .collect();
+                Function::call(&signature, &operands, scope)
             }
             Self::FunctionPointer(callee, function_type) => {
                 Self::function_pointer(&callee, &function_type, &arguments, options.as_ref(), scope)
@@ -579,46 +583,42 @@ impl Call {
                 let condition_expression =
                     iter.next().expect("slang validates the arity of require");
                 let condition = scope.expression(condition_expression).is_nonzero(scope);
-                let (values, message, custom) = match iter
-                    .next()
-                    .map(Expression::unwrap_singleton_tuple)
-                    .as_ref()
-                {
-                    Some(Expression::StringExpression(string_expression)) => (
-                        Vec::new(),
-                        Some(
-                            String::from_utf8(string_expression.value())
-                                .expect("slang validates string literals are UTF-8"),
+                let (values, message, custom) =
+                    match iter.next().map(Expression::unwrap_singleton_tuple).as_ref() {
+                        Some(Expression::StringExpression(string_expression)) => (
+                            Vec::new(),
+                            Some(
+                                String::from_utf8(string_expression.value())
+                                    .expect("slang validates string literals are UTF-8"),
+                            ),
+                            false,
                         ),
-                        false,
-                    ),
-                    Some(expression) => {
-                        if let Expression::FunctionCallExpression(error_call) = expression
-                            && let Some(Definition::Error(error)) =
-                                FunctionScope::resolved_definition(&error_call.operand())
-                        {
-                            let signature = error
-                                .compute_canonical_signature()
-                                .expect("canonical signature is computable for a custom error");
-                            let values: Vec<_> = scope
-                                .arguments_declaration(&error_call.arguments(), &error.parameters())
-                                .into_iter()
-                                .map(|(_, value)| value)
-                                .collect();
-                            (values, Some(signature), true)
-                        } else {
-                            let string_memory_type =
-                                MlirType::string(scope.melior, solx_utils::DataLocation::Memory);
-                            let message_value = scope.converted(expression, string_memory_type);
-                            (
-                                vec![message_value],
-                                Some(Self::ERROR_STRING_SIGNATURE.to_owned()),
-                                true,
-                            )
+                        Some(expression) => {
+                            if let Expression::FunctionCallExpression(error_call) = expression
+                                && let Some(Definition::Error(error)) =
+                                    FunctionScope::resolved_definition(&error_call.operand())
+                            {
+                                let signature = error
+                                    .compute_canonical_signature()
+                                    .expect("canonical signature is computable for a custom error");
+                                let values = scope
+                                    .error_arguments(&error_call.arguments(), &error.parameters());
+                                (values, Some(signature), true)
+                            } else {
+                                let string_memory_type = MlirType::string(
+                                    scope.melior,
+                                    solx_utils::DataLocation::Memory,
+                                );
+                                let message_value = scope.converted(expression, string_memory_type);
+                                (
+                                    vec![message_value],
+                                    Some(Self::ERROR_STRING_SIGNATURE.to_owned()),
+                                    true,
+                                )
+                            }
                         }
-                    }
-                    None => (Vec::new(), None, false),
-                };
+                        None => (Vec::new(), None, false),
+                    };
                 let require = if custom {
                     solx_mlir::Block::require_custom
                 } else {
@@ -777,7 +777,7 @@ impl Call {
 
     /// Dispatches an attached library call (`x.f(y)`): the receiver leads the argument list and
     /// the address follows it, the declared signature types the callee, and the externalized one
-    /// the results.
+    /// the results and the receiver, which converts where it is evaluated.
     fn attached_library<'context>(
         receiver: Expression,
         definition: &FunctionDefinition,
@@ -788,27 +788,20 @@ impl Call {
         scope: &mut FunctionScope<'_, '_, 'context>,
     ) -> (Value<'context>, Vec<Value<'context>>) {
         let function = scope.contract.source_unit.function_signature(definition);
-        let options = Options::new(options, scope);
-        let mut converted = scope.external_arguments(
-            std::slice::from_ref(&receiver),
-            &function.function_type.parameters[..1],
-        );
-        converted
-            .extend(scope.external_arguments(arguments, &function.function_type.parameters[1..]));
-        let address = scope.library_address(definition);
         let Some(Type::Function(externalized_type)) = definition.externalized_type() else {
             unreachable!("slang externalizes every selector-bearing function's type");
         };
-        let result_types = scope
-            .contract
-            .source_unit
-            .function_type(&externalized_type)
-            .results;
+        let externalized = scope.contract.source_unit.function_type(&externalized_type);
+        let options = Options::new(options, scope);
+        let mut converted = vec![scope.cleaned(&receiver, externalized.parameters[0])];
+        converted
+            .extend(scope.external_arguments(arguments, &function.function_type.parameters[1..]));
+        let address = scope.library_address(definition);
         let is_static = StateMutability::from(definition.attributes().mutability()).is_static();
         Self::external_dispatch(
             &function,
             &converted,
-            &result_types,
+            &externalized.results,
             address,
             selector,
             &options,

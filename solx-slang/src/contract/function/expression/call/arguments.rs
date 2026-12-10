@@ -24,6 +24,24 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         arguments: &ArgumentsDeclaration,
         parameters: &Parameters,
     ) -> Vec<(Parameter, Value<'context>)> {
+        parameters
+            .iter()
+            .zip(Self::ordered_arguments(arguments, parameters))
+            .map(|(parameter, argument)| {
+                let parameter_type = self.typing(parameter.get_type());
+                let value = self.converted(&argument, parameter_type);
+                (parameter, value)
+            })
+            .collect()
+    }
+
+    /// Emits each argument in the custom error's parameter order as `external_arguments` does, so a
+    /// reference argument is encoded when the error reverts.
+    pub fn error_arguments(
+        &mut self,
+        arguments: &ArgumentsDeclaration,
+        parameters: &Parameters,
+    ) -> Vec<Value<'context>> {
         let ordered: Vec<Expression> = match arguments {
             ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
             ArgumentsDeclaration::NamedArguments(named) => Self::named_arguments(
@@ -31,15 +49,11 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
                 parameters.iter().map(|parameter| parameter.node_id()),
             ),
         };
-        parameters
+        let parameter_types: Vec<_> = parameters
             .iter()
-            .zip(ordered)
-            .map(|(parameter, argument)| {
-                let parameter_type = self.typing(parameter.get_type());
-                let value = self.converted(&argument, parameter_type);
-                (parameter, value)
-            })
-            .collect()
+            .map(|parameter| self.typing(parameter.get_type()))
+            .collect();
+        self.external_arguments(&ordered, &parameter_types)
     }
 
     /// The positional argument list of a call, each argument evaluated in order.
@@ -82,6 +96,20 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
                 }
             })
             .collect()
+    }
+
+    /// The arguments of a call-shaped construct in its definition's parameter order.
+    pub fn ordered_arguments(
+        arguments: &ArgumentsDeclaration,
+        parameters: &Parameters,
+    ) -> Vec<Expression> {
+        match arguments {
+            ArgumentsDeclaration::PositionalArguments(positional) => positional.iter().collect(),
+            ArgumentsDeclaration::NamedArguments(named) => Self::named_arguments(
+                named,
+                parameters.iter().map(|parameter| parameter.node_id()),
+            ),
+        }
     }
 
     /// The named argument list of a call, reordered into the targets' declaration order through
