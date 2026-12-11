@@ -1,9 +1,9 @@
 // RUN: slang --emit-mlir=sol %s | FileCheck %s
 
 // CHECK: sol.func @{{.*literal_fold.*}}
+// CHECK: sol.cast %{{.*}} : ui8 to ui256
 // CHECK: sol.constant 1633837924
 // CHECK: sol.bytes_cast %{{.*}} : ui32 to !sol.fixedbytes<4>
-// CHECK: sol.cast %{{.*}} : ui8 to ui256
 
 // CHECK: sol.func @{{.*sum.*}}
 // CHECK: sol.store %arg0
