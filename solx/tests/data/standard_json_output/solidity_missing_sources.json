@@ -1,0 +1,11 @@
+{
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Error: Standard JSON parsing: missing field `sources`\n",
+      "message": "Standard JSON parsing: missing field `sources`",
+      "severity": "error",
+      "type": "Error"
+    }
+  ]
+}

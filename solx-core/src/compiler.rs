@@ -362,9 +362,6 @@ impl<'arguments> Compiler<'arguments> {
                 }
                 let mut output = solx_standard_json::Output::new(&input.sources);
                 output.errors = source_messages;
-                if output.has_errors() {
-                    output.write_and_exit(&input.settings.output_selection);
-                }
 
                 let run_solx_llvm_ir_project =
                     profiler.start_pipeline_element("Compiler_BuildProject");

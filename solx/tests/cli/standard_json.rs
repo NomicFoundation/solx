@@ -45,6 +45,16 @@ fn default() -> anyhow::Result<()> {
     include_str!("../data/standard_json_output/solidity_urls_empty_unsupported_version.json");
     "unsupported_version"
 )]
+#[test_case(
+    crate::common::standard_json!("solidity_urls_partial.json"),
+    include_str!("../data/standard_json_output/solidity_urls_partial.json");
+    "partial"
+)]
+#[test_case(
+    crate::common::standard_json!("solidity_urls_directory.json"),
+    include_str!("../data/standard_json_output/solidity_urls_directory.json");
+    "directory"
+)]
 fn source_urls(input: &str, expected: &str) -> anyhow::Result<()> {
     crate::common::setup()?;
 
@@ -269,12 +279,12 @@ fn missing_sources() -> anyhow::Result<()> {
         crate::common::standard_json!("solidity_missing_sources.json"),
     ];
 
-    let result = crate::cli::execute_solx(args)?;
-    let result = result.success().stdout(predicate::str::contains(
-        "Standard JSON parsing: missing field `sources`",
-    ));
+    let result = crate::cli::execute_solx(args)?.success();
     let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
-    assert!(output.get("sources").is_none());
+    let expected: serde_json::Value = serde_json::from_str(include_str!(
+        "../data/standard_json_output/solidity_missing_sources.json"
+    ))?;
+    assert_eq!(output, expected);
 
     Ok(())
 }

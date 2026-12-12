@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Cannot import url (\"tests/data/contracts/solidity\"): Not a valid file.",
+      "message": "Cannot import url (\"tests/data/contracts/solidity\"): Not a valid file.",
+      "severity": "error",
+      "type": "IOError"
+    }
+  ],
+  "sources": {}
+}

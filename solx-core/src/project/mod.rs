@@ -62,12 +62,15 @@ impl Project {
     pub fn try_from_solidity_output(
         output: &mut solx_standard_json::Output,
     ) -> anyhow::Result<Self> {
-        let ast_jsons = output.sources.as_mut().map(|sources| {
-            sources
+        let ast_jsons = Some(
+            output
+                .sources
+                .as_mut()
+                .expect("Output::new initializes sources")
                 .iter_mut()
                 .map(|(path, source)| (path.to_owned(), source.ast.take()))
-                .collect()
-        });
+                .collect(),
+        );
 
         let mut input_contracts = Vec::with_capacity(output.contracts.len());
         for path in output
@@ -168,7 +171,7 @@ impl Project {
     }
 
     ///
-    /// Parses the resolved LLVM IR `sources` and returns an LLVM IR project.
+    /// Parses the LLVM IR `sources` and returns an LLVM IR project.
     ///
     pub fn try_from_llvm_ir_sources(
         sources: BTreeMap<String, solx_standard_json::InputSource>,
@@ -180,12 +183,9 @@ impl Project {
             .map(|(path, mut source)| {
                 let contract_name = solx_utils::ContractName::new(path.clone(), None);
 
-                let Some(source_code) = source.take_content() else {
-                    return (
-                        contract_name,
-                        Err(anyhow::anyhow!("Source content is missing for `{path}`")),
-                    );
-                };
+                let source_code = source.take_content().expect(
+                    "resolve_sources drops sources without content, and try_from_llvm_ir_paths reads each file",
+                );
 
                 let metadata = if output_selection.check_selection(
                     path.as_str(),

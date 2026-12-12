@@ -117,17 +117,45 @@ impl Error {
     }
 
     ///
-    /// Reports a failed read as an `IOError` when no URL resolves.
+    /// Reports a failed URL read as an `IOError` when no URL resolves.
     ///
-    pub fn new_url_error(url: &str, error: &anyhow::Error) -> Self {
-        Self::new_url_message(url, error, "IOError", "error")
+    pub fn new_url_error<S>(message: S) -> Self
+    where
+        S: std::fmt::Display,
+    {
+        let message = message.to_string();
+        Self {
+            component: "general".to_owned(),
+            error_code: None,
+            slang_error_code: None,
+            formatted_message: message.clone(),
+            message,
+            severity: "error".to_owned(),
+            source_location: None,
+            secondary_source_location: None,
+            r#type: "IOError".to_owned(),
+        }
     }
 
     ///
-    /// Reports a failed read as a warning when a later URL resolves.
+    /// Reports a failed URL read as a warning when a later URL resolves.
     ///
-    pub fn new_url_warning(url: &str, error: &anyhow::Error) -> Self {
-        Self::new_url_message(url, error, "Warning", "warning")
+    pub fn new_url_warning<S>(message: S) -> Self
+    where
+        S: std::fmt::Display,
+    {
+        let message = message.to_string();
+        Self {
+            component: "general".to_owned(),
+            error_code: None,
+            slang_error_code: None,
+            formatted_message: message.clone(),
+            message,
+            severity: "warning".to_owned(),
+            source_location: None,
+            secondary_source_location: None,
+            r#type: "Warning".to_owned(),
+        }
     }
 
     ///
@@ -232,31 +260,6 @@ impl Error {
             source_location,
             sources,
         )
-    }
-
-    ///
-    /// Preserves the supplied URL and uses solc's not-found text across platforms.
-    ///
-    fn new_url_message(url: &str, error: &anyhow::Error, r#type: &str, severity: &str) -> Self {
-        let cause = error.root_cause();
-        let reason = match cause.downcast_ref::<std::io::Error>() {
-            Some(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                "File not found. Searched the following locations: \"\".".to_owned()
-            }
-            _ => cause.to_string(),
-        };
-        let message = format!("Cannot import url (\"{url}\"): {reason}");
-        Self {
-            component: "general".to_owned(),
-            error_code: None,
-            slang_error_code: None,
-            formatted_message: message.clone(),
-            message,
-            severity: severity.to_owned(),
-            source_location: None,
-            secondary_source_location: None,
-            r#type: r#type.to_owned(),
-        }
     }
 }
 

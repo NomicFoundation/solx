@@ -62,14 +62,6 @@ impl Slang {
         input_json: &mut solx_standard_json::Input,
     ) -> anyhow::Result<solx_standard_json::Output> {
         let mut profiler = Profiler::default();
-        if input_json.language != solx_standard_json::InputLanguage::Solidity {
-            let mut output = solx_standard_json::Output::new(&input_json.sources);
-            output
-                .errors
-                .push(OutputError::new_error("Yul is not supported yet."));
-            return Ok(output);
-        }
-
         let mut messages = Vec::new();
         if input_json.settings.via_ir {
             messages.push(OutputError::new_warning(
@@ -77,12 +69,18 @@ impl Slang {
             ));
         }
 
-        if let Err(error) = input_json.resolve_sources(&mut messages) {
-            messages.push(OutputError::new_error(error));
-        }
+        let resolve_result = input_json.resolve_sources(&mut messages);
         let mut output = solx_standard_json::Output::new(&input_json.sources);
         output.errors = messages;
-        if output.has_errors() {
+
+        if input_json.language != solx_standard_json::InputLanguage::Solidity {
+            output
+                .errors
+                .push(OutputError::new_error("Yul is not supported yet."));
+            return Ok(output);
+        }
+        if let Err(error) = resolve_result {
+            output.errors.push(OutputError::new_error(error));
             return Ok(output);
         }
 

@@ -73,22 +73,31 @@ impl Source {
     }
 
     ///
-    /// Loads the first readable URL and returns the preceding read failures in input order.
+    /// Loads the first readable URL and returns solc-style messages for the preceding failures.
     ///
-    pub fn try_resolve(&mut self) -> anyhow::Result<Vec<(String, anyhow::Error)>> {
+    pub fn try_resolve(&mut self) -> anyhow::Result<Vec<String>> {
         match (self.content.as_ref(), self.urls.as_ref()) {
             (Some(_), None) => Ok(Vec::new()),
             (None, Some(urls)) => {
                 let mut failures = Vec::with_capacity(urls.len());
                 for url in urls.iter() {
                     let url_path = PathBuf::from(url);
-                    match Source::try_from_path(url_path.as_path()) {
-                        Ok(resolved) => {
-                            *self = resolved;
-                            return Ok(failures);
+                    let reason = if !url_path.is_file() {
+                        if url_path.exists() {
+                            "Not a valid file.".to_owned()
+                        } else {
+                            "File not found. Searched the following locations: \"\".".to_owned()
                         }
-                        Err(error) => failures.push((url.clone(), error)),
-                    }
+                    } else {
+                        match Source::try_from_path(url_path.as_path()) {
+                            Ok(resolved) => {
+                                *self = resolved;
+                                return Ok(failures);
+                            }
+                            Err(error) => error.root_cause().to_string(),
+                        }
+                    };
+                    failures.push(format!("Cannot import url (\"{url}\"): {reason}"));
                 }
                 Ok(failures)
             }

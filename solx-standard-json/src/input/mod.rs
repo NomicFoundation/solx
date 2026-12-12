@@ -156,16 +156,12 @@ impl Input {
     pub fn resolve_sources(&mut self, messages: &mut Vec<OutputError>) -> anyhow::Result<()> {
         for source in self.sources.values_mut() {
             let failures = source.try_resolve()?;
-            let new_url_message = if source.content().is_some() {
+            let new_message = if source.content().is_some() {
                 OutputError::new_url_warning
             } else {
                 OutputError::new_url_error
             };
-            messages.extend(
-                failures
-                    .into_iter()
-                    .map(|(url, error)| new_url_message(&url, &error)),
-            );
+            messages.extend(failures.into_iter().map(new_message));
         }
         self.sources.retain(|_, source| source.content().is_some());
         Ok(())

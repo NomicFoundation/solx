@@ -1,11 +1,11 @@
 {
   "language": "Solidity",
   "sources": {
-    "A.sol": {
+    "tests/data/contracts/solidity/PragmaCaret.sol": {
       "urls": []
     }
   },
   "settings": {
-    "solidityVersion": "0.7.6"
+    "solidityVersion": "0.8.24"
   }
 }

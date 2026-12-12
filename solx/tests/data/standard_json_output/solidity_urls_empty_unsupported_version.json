@@ -2,10 +2,10 @@
   "errors": [
     {
       "component": "general",
-      "formattedMessage": "Error: Solidity version 0.7.6 is not supported. Supported versions are 0.8.0 to 0.8.38.\n",
-      "message": "Solidity version 0.7.6 is not supported. Supported versions are 0.8.0 to 0.8.38.",
-      "severity": "error",
-      "type": "Error"
+      "formattedMessage": "Warning: Solidity version 0.8.24 defaults to EVM version shanghai, which the compiler does not support yet. Compiling for cancun, the oldest EVM version the compiler supports.\n",
+      "message": "Solidity version 0.8.24 defaults to EVM version shanghai, which the compiler does not support yet. Compiling for cancun, the oldest EVM version the compiler supports.",
+      "severity": "warning",
+      "type": "Warning"
     }
   ],
   "sources": {}

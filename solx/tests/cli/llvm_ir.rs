@@ -230,20 +230,10 @@ fn standard_json_missing_file() -> anyhow::Result<()> {
 
     let result = crate::cli::execute_solx(args)?.success();
     let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
-    let message = "Cannot import url (\"tests/data/contracts/llvm_ir/Missing.ll\"): File not found. Searched the following locations: \"\".";
-    assert_eq!(
-        output,
-        serde_json::json!({
-            "errors": [{
-                "component": "general",
-                "formattedMessage": message,
-                "message": message,
-                "severity": "error",
-                "type": "IOError",
-            }],
-            "sources": {},
-        })
-    );
+    let expected: serde_json::Value = serde_json::from_str(include_str!(
+        "../data/standard_json_output/llvm_ir_urls_missing_file.json"
+    ))?;
+    assert_eq!(output, expected);
 
     Ok(())
 }
