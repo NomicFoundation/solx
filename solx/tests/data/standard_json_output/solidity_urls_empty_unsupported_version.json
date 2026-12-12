@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Warning: Solidity version 0.8.24 defaults to EVM version shanghai, which the compiler does not support yet. Compiling for cancun, the oldest EVM version the compiler supports.\n",
+      "message": "Solidity version 0.8.24 defaults to EVM version shanghai, which the compiler does not support yet. Compiling for cancun, the oldest EVM version the compiler supports.",
+      "severity": "warning",
+      "type": "Warning"
+    }
+  ],
+  "sources": {}
+}

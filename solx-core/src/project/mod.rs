@@ -63,11 +63,15 @@ impl Project {
     pub fn try_from_solidity_output(
         output: &mut solx_standard_json::Output,
     ) -> anyhow::Result<Self> {
-        let ast_jsons = output
-            .sources
-            .iter_mut()
-            .map(|(path, source)| (path.to_owned(), source.ast.take()))
-            .collect::<BTreeMap<String, Option<Box<RawValue>>>>();
+        let ast_jsons = Some(
+            output
+                .sources
+                .as_mut()
+                .expect("Output::new initializes sources")
+                .iter_mut()
+                .map(|(path, source)| (path.to_owned(), source.ast.take()))
+                .collect(),
+        );
 
         let mut input_contracts = Vec::with_capacity(output.contracts.len());
         for path in output
@@ -138,7 +142,7 @@ impl Project {
                 Err(error) => output.push_error(contract_name.path.as_str(), error),
             }
         }
-        Ok(Project::new(contracts, Some(ast_jsons)))
+        Ok(Project::new(contracts, ast_jsons))
     }
 
     ///
@@ -180,18 +184,9 @@ impl Project {
             .map(|(path, mut source)| {
                 let contract_name = solx_utils::ContractName::new(path.clone(), None);
 
-                let source_code = match source.try_resolve() {
-                    Ok(()) => match source.take_content() {
-                        Some(content) => content,
-                        None => {
-                            return (
-                                contract_name,
-                                Err(anyhow::anyhow!("Source content is missing for `{path}`")),
-                            );
-                        }
-                    },
-                    Err(error) => return (contract_name, Err(error)),
-                };
+                let source_code = source.take_content().expect(
+                    "resolve_sources drops sources without content, and try_from_llvm_ir_paths reads each file",
+                );
 
                 let metadata = if output_selection.check_selection(
                     path.as_str(),

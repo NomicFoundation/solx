@@ -62,7 +62,16 @@ impl Slang {
         input_json: &mut solx_standard_json::Input,
     ) -> anyhow::Result<solx_standard_json::Output> {
         let mut profiler = Profiler::default();
+        let mut messages = Vec::new();
+        if input_json.settings.via_ir {
+            messages.push(OutputError::new_warning(
+                "viaIR is ignored: Slang has a single compilation pipeline.",
+            ));
+        }
+
+        let resolve_result = input_json.resolve_sources(&mut messages);
         let mut output = solx_standard_json::Output::new(&input_json.sources);
+        output.errors = messages;
 
         if input_json.language != solx_standard_json::InputLanguage::Solidity {
             output
@@ -70,35 +79,21 @@ impl Slang {
                 .push(OutputError::new_error("Yul is not supported yet."));
             return Ok(output);
         }
-
-        if input_json.settings.via_ir {
-            output.errors.push(OutputError::new_warning(
-                "viaIR is ignored: Slang has a single compilation pipeline.",
-            ));
-        }
-
-        if let Err(error) = input_json.resolve_sources() {
+        if let Err(error) = resolve_result {
             output.errors.push(OutputError::new_error(error));
             return Ok(output);
         }
 
-        let mut sources = BTreeMap::new();
-        for (path, source) in input_json.sources.iter() {
-            let Some(source_code) = source.content() else {
-                output.errors.push(OutputError::new_error_with_data(
-                    Some(path.as_str()),
-                    "Source content is unavailable.",
-                    Some(SourceLocation::new(
-                        path.to_owned(),
-                        SourceLocation::UNKNOWN_OFFSET,
-                        SourceLocation::UNKNOWN_OFFSET,
-                    )),
-                    Some(&input_json.sources),
-                ));
-                continue;
-            };
-            sources.insert(path.as_str().into(), source_code);
-        }
+        let sources = input_json
+            .sources
+            .iter()
+            .map(|(path, source)| {
+                let content = source
+                    .content()
+                    .expect("resolve_sources retains only sources with content");
+                (path.as_str().into(), content)
+            })
+            .collect::<BTreeMap<_, _>>();
 
         let language_version = match Self::language_version(
             input_json.settings.solidity_version.as_ref(),
@@ -150,6 +145,10 @@ impl Slang {
                 )
             }));
 
+        let output_sources = output
+            .sources
+            .as_mut()
+            .expect("Output::new initializes sources");
         for file in unit.files() {
             let file_id = file.id();
             if !input_json.settings.output_selection.check_selection(
@@ -159,7 +158,7 @@ impl Slang {
             ) {
                 continue;
             }
-            if let Some(output_source) = output.sources.get_mut(file_id.as_str()) {
+            if let Some(output_source) = output_sources.get_mut(file_id.as_str()) {
                 let run_ast_serialization = profiler.start_pipeline_element(
                     format!("{}_SerializeAST:{file_id}", Self::NAME).as_str(),
                 );

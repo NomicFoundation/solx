@@ -18,6 +18,7 @@ use crate::input::settings::debug::Debug as InputSettingsDebug;
 use crate::input::settings::metadata::Metadata as InputSettingsMetadata;
 use crate::input::settings::optimizer::Optimizer as InputSettingsOptimizer;
 use crate::input::settings::selection::Selection as InputSettingsSelection;
+use crate::output::error::Error as OutputError;
 
 use self::language::Language;
 use self::settings::Settings;
@@ -150,12 +151,19 @@ impl Input {
     }
 
     ///
-    /// Loads the sources given by URL from the file system.
+    /// Loads URL sources, collects messages, and drops sources without readable content.
     ///
-    pub fn resolve_sources(&mut self) -> anyhow::Result<()> {
+    pub fn resolve_sources(&mut self, messages: &mut Vec<OutputError>) -> anyhow::Result<()> {
         for source in self.sources.values_mut() {
-            source.try_resolve()?
+            let failures = source.try_resolve()?;
+            let new_message = if source.content().is_some() {
+                OutputError::new_url_warning
+            } else {
+                OutputError::new_url_error
+            };
+            messages.extend(failures.into_iter().map(new_message));
         }
+        self.sources.retain(|_, source| source.content().is_some());
         Ok(())
     }
 }

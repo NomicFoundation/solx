@@ -63,44 +63,43 @@ impl Source {
                 anyhow::anyhow!("{} reading: {error}", Self::STDIN_OUTPUT_IDENTIFIER)
             })
         } else {
-            std::fs::read_to_string(path)
-                .map_err(|error| anyhow::anyhow!("File {path:?} reading: {error}"))
+            std::fs::read_to_string(path).map_err(|error| {
+                let message = format!("File {path:?} reading: {error}");
+                anyhow::Error::new(error).context(message)
+            })
         }?;
 
         Ok(Self::new(content))
     }
 
     ///
-    /// Tries to resolve the source code.
+    /// Loads the first readable URL and returns solc-style messages for the preceding failures.
     ///
-    /// At the moment only one URL pointing to the file system is supported.
-    ///
-    pub fn try_resolve(&mut self) -> anyhow::Result<()> {
+    pub fn try_resolve(&mut self) -> anyhow::Result<Vec<String>> {
         match (self.content.as_ref(), self.urls.as_ref()) {
-            (Some(_), None) => Ok(()),
+            (Some(_), None) => Ok(Vec::new()),
             (None, Some(urls)) => {
-                let mut errors = Vec::with_capacity(urls.len());
+                let mut failures = Vec::with_capacity(urls.len());
                 for url in urls.iter() {
                     let url_path = PathBuf::from(url);
-                    match Source::try_from_path(url_path.as_path()) {
-                        Ok(resolved) => {
-                            *self = resolved;
-                            break;
+                    let reason = if !url_path.is_file() {
+                        if url_path.exists() {
+                            "Not a valid file.".to_owned()
+                        } else {
+                            "File not found. Searched the following locations: \"\".".to_owned()
                         }
-                        Err(error) => errors.push(error),
-                    }
+                    } else {
+                        match Source::try_from_path(url_path.as_path()) {
+                            Ok(resolved) => {
+                                *self = resolved;
+                                return Ok(failures);
+                            }
+                            Err(error) => error.root_cause().to_string(),
+                        }
+                    };
+                    failures.push(format!("Cannot import url (\"{url}\"): {reason}"));
                 }
-                if !errors.is_empty() {
-                    anyhow::bail!(
-                        "{}",
-                        errors
-                            .into_iter()
-                            .map(|error| error.to_string())
-                            .collect::<Vec<String>>()
-                            .join("\n")
-                    );
-                }
-                Ok(())
+                Ok(failures)
             }
             (Some(_), Some(_)) => anyhow::bail!("Both `content` and `urls` cannot be set."),
             (None, None) => anyhow::bail!("Either `content` or `urls` must be set."),

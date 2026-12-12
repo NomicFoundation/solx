@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Cannot import url (\"tests/data/contracts/llvm_ir/Missing.ll\"): File not found. Searched the following locations: \"\".",
+      "message": "Cannot import url (\"tests/data/contracts/llvm_ir/Missing.ll\"): File not found. Searched the following locations: \"\".",
+      "severity": "error",
+      "type": "IOError"
+    }
+  ],
+  "sources": {}
+}
