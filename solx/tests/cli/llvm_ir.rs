@@ -219,20 +219,27 @@ fn standard_json_invalid() -> anyhow::Result<()> {
     Ok(())
 }
 
-#[test]
-fn standard_json_missing_file() -> anyhow::Result<()> {
+#[test_case(
+    crate::common::standard_json!("llvm_ir_urls_missing_file.json"),
+    crate::common::standard_json_output!("llvm_ir_urls_missing_file.json");
+    "missing_file"
+)]
+#[test_case(
+    crate::common::standard_json!("llvm_ir_urls_partial.json"),
+    crate::common::standard_json_output!("llvm_ir_urls_partial.json");
+    "partial"
+)]
+#[test_case(
+    crate::common::standard_json!("llvm_ir_urls_invalid_source.json"),
+    crate::common::standard_json_output!("llvm_ir_urls_invalid_source.json");
+    "invalid_source"
+)]
+fn source_urls(input: &str, expected: &str) -> anyhow::Result<()> {
     crate::common::setup()?;
 
-    let args = &[
-        "--standard-json",
-        crate::common::standard_json!("llvm_ir_urls_missing_file.json"),
-    ];
-
-    let result = crate::cli::execute_solx(args)?.success();
+    let result = crate::cli::execute_solx(&["--standard-json", input])?.success();
     let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
-    let expected: serde_json::Value = serde_json::from_str(include_str!(
-        "../data/standard_json_output/llvm_ir_urls_missing_file.json"
-    ))?;
+    let expected: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(expected)?)?;
     assert_eq!(output, expected);
 
     Ok(())

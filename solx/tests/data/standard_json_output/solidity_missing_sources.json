@@ -2,8 +2,8 @@
   "errors": [
     {
       "component": "general",
-      "formattedMessage": "Error: Standard JSON parsing: missing field `sources`\n",
-      "message": "Standard JSON parsing: missing field `sources`",
+      "formattedMessage": "Error: Standard JSON parsing: missing field `sources` at line 25 column 1\n",
+      "message": "Standard JSON parsing: missing field `sources` at line 25 column 1",
       "severity": "error",
       "type": "Error"
     }

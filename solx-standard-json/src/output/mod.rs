@@ -29,7 +29,7 @@ pub struct Output {
     /// File-contract mapping.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub contracts: BTreeMap<String, BTreeMap<String, Contract>>,
-    /// Source code mapping data.
+    /// Source code mapping data, omitted in the fatal-error output of `Output::new_with_messages`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sources: Option<BTreeMap<String, Source>>,
     /// Compilation errors and warnings.
@@ -134,6 +134,15 @@ impl Output {
     pub fn push_error(&mut self, path: &str, error: anyhow::Error) {
         self.errors
             .push(JsonOutputError::new_error_contract(Some(path), error));
+    }
+
+    ///
+    /// URL read errors are reported alongside the compilation results for the sources that resolved.
+    ///
+    pub fn has_compilation_errors(&self) -> bool {
+        self.errors
+            .iter()
+            .any(|message| message.severity == "error" && message.r#type != "IOError")
     }
 }
 

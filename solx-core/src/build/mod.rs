@@ -324,7 +324,7 @@ impl Build {
         standard_json
             .errors
             .extend(self.messages.lock_sync().drain(..));
-        if standard_json.has_errors() {
+        if standard_json.has_compilation_errors() {
             standard_json.contracts.clear();
         }
         run_solx_write_output.borrow_mut().finish();

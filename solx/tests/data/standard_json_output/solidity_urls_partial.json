@@ -16,7 +16,12 @@
             "stateMutability": "pure",
             "type": "function"
           }
-        ]
+        ],
+        "evm": {
+          "bytecode": {
+            "object": "34156008575f5ffd5b630000003180630000001b6080396080f3fe60043610602c5734602c5763ffffffff60e01b5f3516631b53398f60e21b03602c57600160805260206080f35b5f5ffdfe"
+          }
+        }
       }
     }
   },

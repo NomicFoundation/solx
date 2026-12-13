@@ -3,7 +3,8 @@
   "sources": {
     "tests/data/contracts/solidity/Directory.sol": {
       "urls": [
-        "tests/data/contracts/solidity"
+        "tests/data/contracts/solidity",
+        ""
       ]
     }
   },

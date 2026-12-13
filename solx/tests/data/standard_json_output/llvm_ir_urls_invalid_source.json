@@ -1,0 +1,11 @@
+{
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Error: Either `content` or `urls` must be set.\n",
+      "message": "Either `content` or `urls` must be set.",
+      "severity": "error",
+      "type": "Error"
+    }
+  ]
+}

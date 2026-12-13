@@ -15,7 +15,6 @@ use slang_solidity_v2::utils::EvmTarget;
 use slang_solidity_v2::utils::LanguageVersion;
 use slang_solidity_v2::utils::infer_language_versions;
 
-use solx_standard_json::CollectableError;
 use solx_standard_json::OutputError;
 use solx_standard_json::output::error::source_location::SourceLocation;
 use solx_standard_json::output::source::debug_symbols::DebugSymbols;
@@ -63,13 +62,7 @@ impl Slang {
     ) -> anyhow::Result<solx_standard_json::Output> {
         let mut profiler = Profiler::default();
         let mut messages = Vec::new();
-        if input_json.settings.via_ir {
-            messages.push(OutputError::new_warning(
-                "viaIR is ignored: Slang has a single compilation pipeline.",
-            ));
-        }
-
-        let resolve_result = input_json.resolve_sources(&mut messages);
+        input_json.resolve_sources(&mut messages)?;
         let mut output = solx_standard_json::Output::new(&input_json.sources);
         output.errors = messages;
 
@@ -79,9 +72,10 @@ impl Slang {
                 .push(OutputError::new_error("Yul is not supported yet."));
             return Ok(output);
         }
-        if let Err(error) = resolve_result {
-            output.errors.push(OutputError::new_error(error));
-            return Ok(output);
+        if input_json.settings.via_ir {
+            output.errors.push(OutputError::new_warning(
+                "viaIR is ignored: Slang has a single compilation pipeline.",
+            ));
         }
 
         let sources = input_json
@@ -170,7 +164,7 @@ impl Slang {
             }
         }
 
-        if output.has_errors() {
+        if output.has_compilation_errors() {
             return Ok(output);
         }
 
@@ -188,6 +182,8 @@ impl Slang {
             );
             output
                 .sources
+                .as_mut()
+                .expect("Output::new initializes sources")
                 .get_mut(file_id.as_str())
                 .expect("every compiled file is an input source")
                 .debug_symbols = Some(DebugSymbols::from(&file.ast()));

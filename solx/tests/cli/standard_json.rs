@@ -27,32 +27,32 @@ fn default() -> anyhow::Result<()> {
 
 #[test_case(
     crate::common::standard_json!("solidity_urls_fallback.json"),
-    include_str!("../data/standard_json_output/solidity_urls_fallback.json");
-    "first_readable"
+    crate::common::standard_json_output!("solidity_urls_fallback.json");
+    "fallback"
 )]
 #[test_case(
     crate::common::standard_json!("solidity_urls_missing.json"),
-    include_str!("../data/standard_json_output/solidity_urls_missing.json");
-    "all_missing"
+    crate::common::standard_json_output!("solidity_urls_missing.json");
+    "missing"
 )]
 #[test_case(
     crate::common::standard_json!("solidity_urls_empty.json"),
-    include_str!("../data/standard_json_output/solidity_urls_empty.json");
+    crate::common::standard_json_output!("solidity_urls_empty.json");
     "empty"
 )]
 #[test_case(
-    crate::common::standard_json!("solidity_urls_empty_unsupported_version.json"),
-    include_str!("../data/standard_json_output/solidity_urls_empty_unsupported_version.json");
-    "unsupported_version"
+    crate::common::standard_json!("solidity_urls_empty_default_evm_version_unsupported.json"),
+    crate::common::standard_json_output!("solidity_urls_empty_default_evm_version_unsupported.json");
+    "empty_default_evm_version_unsupported"
 )]
 #[test_case(
     crate::common::standard_json!("solidity_urls_partial.json"),
-    include_str!("../data/standard_json_output/solidity_urls_partial.json");
+    crate::common::standard_json_output!("solidity_urls_partial.json");
     "partial"
 )]
 #[test_case(
     crate::common::standard_json!("solidity_urls_directory.json"),
-    include_str!("../data/standard_json_output/solidity_urls_directory.json");
+    crate::common::standard_json_output!("solidity_urls_directory.json");
     "directory"
 )]
 fn source_urls(input: &str, expected: &str) -> anyhow::Result<()> {
@@ -60,8 +60,43 @@ fn source_urls(input: &str, expected: &str) -> anyhow::Result<()> {
 
     let result = crate::cli::execute_solx(&["--standard-json", input])?.success();
     let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
-    let expected: serde_json::Value = serde_json::from_str(expected)?;
+    let expected: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(expected)?)?;
     assert_eq!(output, expected);
+    Ok(())
+}
+
+#[test]
+fn source_url_read_failure() -> anyhow::Result<()> {
+    crate::common::setup()?;
+    let directory = tempfile::tempdir()?;
+    let source = directory.path().join("Invalid.sol");
+    std::fs::write(&source, b"// \xff")?;
+    let input_path = directory.path().join("input.json");
+    let input = serde_json::json!({
+        "language": "Solidity",
+        "sources": {
+            "Input.sol": {
+                "urls": [source, crate::common::contract!("solidity/PragmaCaret.sol")]
+            }
+        },
+        "settings": {}
+    });
+    std::fs::write(&input_path, serde_json::to_vec(&input)?)?;
+
+    let args = &["--standard-json", input_path.to_str().expect("UTF-8 path")];
+    let result = crate::cli::execute_solx(args)?.success();
+    let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
+    assert_eq!(output["sources"], serde_json::json!({}));
+    let errors = output["errors"].as_array().expect("expected URL error");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0]["type"], "IOError");
+    assert_eq!(errors[0]["severity"], "error");
+    assert!(
+        errors[0]["message"]
+            .as_str()
+            .expect("expected URL error message")
+            .contains("stream did not contain valid UTF-8")
+    );
     Ok(())
 }
 
@@ -281,9 +316,9 @@ fn missing_sources() -> anyhow::Result<()> {
 
     let result = crate::cli::execute_solx(args)?.success();
     let output: serde_json::Value = serde_json::from_slice(&result.get_output().stdout)?;
-    let expected: serde_json::Value = serde_json::from_str(include_str!(
-        "../data/standard_json_output/solidity_missing_sources.json"
-    ))?;
+    let expected: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(
+        crate::common::standard_json_output!("solidity_missing_sources.json"),
+    )?)?;
     assert_eq!(output, expected);
 
     Ok(())

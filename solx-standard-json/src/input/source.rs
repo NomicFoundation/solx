@@ -3,7 +3,6 @@
 //!
 
 use std::path::Path;
-use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use solx_utils::IPFSHash;
@@ -63,39 +62,38 @@ impl Source {
                 anyhow::anyhow!("{} reading: {error}", Self::STDIN_OUTPUT_IDENTIFIER)
             })
         } else {
-            std::fs::read_to_string(path).map_err(|error| {
-                let message = format!("File {path:?} reading: {error}");
-                anyhow::Error::new(error).context(message)
-            })
+            std::fs::read_to_string(path)
+                .map_err(|error| anyhow::anyhow!("File {path:?} reading: {error}"))
         }?;
 
         Ok(Self::new(content))
     }
 
     ///
-    /// Loads the first readable URL and returns solc-style messages for the preceding failures.
+    /// Tries URLs in order until the first regular file and returns messages for preceding failures
+    /// and any error reading that file. If no URL names a regular file, reports every failure.
     ///
     pub fn try_resolve(&mut self) -> anyhow::Result<Vec<String>> {
         match (self.content.as_ref(), self.urls.as_ref()) {
             (Some(_), None) => Ok(Vec::new()),
             (None, Some(urls)) => {
+                let working_directory = std::env::current_dir()?;
                 let mut failures = Vec::with_capacity(urls.len());
                 for url in urls.iter() {
-                    let url_path = PathBuf::from(url);
-                    let reason = if !url_path.is_file() {
-                        if url_path.exists() {
-                            "Not a valid file.".to_owned()
-                        } else {
-                            "File not found. Searched the following locations: \"\".".to_owned()
-                        }
-                    } else {
-                        match Source::try_from_path(url_path.as_path()) {
-                            Ok(resolved) => {
-                                *self = resolved;
-                                return Ok(failures);
+                    let url_path = working_directory.join(url);
+                    let reason = match url_path.metadata() {
+                        Ok(metadata) if metadata.is_file() => {
+                            match std::fs::read_to_string(&url_path) {
+                                Ok(content) => *self = Source::new(content),
+                                Err(error) => {
+                                    failures
+                                        .push(format!("Cannot import url (\"{url}\"): {error}"));
+                                }
                             }
-                            Err(error) => error.root_cause().to_string(),
+                            break;
                         }
+                        Ok(_) => "Not a valid file.",
+                        Err(_) => "File not found. Searched the following locations: \"\".",
                     };
                     failures.push(format!("Cannot import url (\"{url}\"): {reason}"));
                 }
