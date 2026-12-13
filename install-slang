@@ -127,6 +127,12 @@ fi
 # Make it executable
 chmod +x "${TMP_DIR}/${BINARY_NAME}"
 
+echo "Verifying downloaded slang..."
+if ! "${TMP_DIR}/${BINARY_NAME}" --version; then
+    echo "Downloaded slang could not run 'slang --version'" >&2
+    exit 1
+fi
+
 # Create install directory if needed
 if [[ ! -d "${INSTALL_DIR}" ]]; then
     echo "Creating installation directory: ${INSTALL_DIR}"
@@ -181,13 +187,5 @@ if [[ "${RESOLVED}" != "${INSTALL_DIR}/${BINARY_NAME}" ]]; then
     echo "Warning: 'slang' runs ${RESOLVED}, which comes before ${INSTALL_DIR} in PATH."
 fi
 
-# Verify installation
-echo "Verifying installation..."
-if "${INSTALL_DIR}/${BINARY_NAME}" --version; then
-    echo ""
-    echo "slang installed successfully to ${INSTALL_DIR}/${BINARY_NAME}"
-else
-    echo "slang installed but could not run 'slang --version'"
-    echo "Please check your installation in ${INSTALL_DIR}."
-    exit 1
-fi
+echo ""
+echo "slang installed successfully to ${INSTALL_DIR}/${BINARY_NAME}"
