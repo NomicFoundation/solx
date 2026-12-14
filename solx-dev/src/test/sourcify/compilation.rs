@@ -54,6 +54,9 @@ pub fn compile(
     timeout: Duration,
     memory_limit_mib: Option<u64>,
 ) -> anyhow::Result<Leg> {
+    let mut system =
+        System::new().map_err(|error| anyhow::anyhow!("system information error: {error}"))?;
+
     let mut command = Command::new(compiler);
     command.arg("--standard-json");
     command.stdin(Stdio::piped());
@@ -81,7 +84,6 @@ pub fn compile(
         stderr.read_to_end(&mut buffer).map(|_| buffer)
     });
 
-    let mut system = System::new();
     let started = Instant::now();
     let status = loop {
         if let Some(status) = process
@@ -305,7 +307,11 @@ fn kill(process: &mut Child) {
 ///
 #[cfg(not(unix))]
 fn kill(process: &mut Child) {
-    let mut system = System::new();
+    let Ok(mut system) = System::new() else {
+        let _ = process.kill();
+        let _ = process.wait();
+        return;
+    };
     system.refresh_processes_specifics(
         ProcessesToUpdate::All,
         true,
