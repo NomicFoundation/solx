@@ -299,37 +299,45 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         (left, right)
     }
 
-    /// Lowers a multi-value expression to values converted to `targets`, a nested tuple flattening into
-    /// the same list as `tuple_values` and a string-literal element folding to its bytes-like constant
-    /// as `converted` does. A call or conditional converts each result it yields; a `None` target passes
-    /// its value through, for a blank destructuring slot.
-    pub fn converted_values(
+    /// Lowers a multi-value expression to its values at their own types, each paired with the
+    /// expression it comes from, a nested tuple flattening into the same list as `tuple_values`. A
+    /// string literal is left for `converted_evaluated` to emit at its conversion, so it is allocated
+    /// after the values converted before it, as legacy does.
+    pub fn evaluated_values(
         &mut self,
         node: &Expression,
-        targets: &[Option<MlirType<'context>>],
-    ) -> Vec<Value<'context>> {
+    ) -> Vec<(Expression, Option<Value<'context>>)> {
         match node {
             Expression::TupleExpression(tuple) => {
-                let mut values = Vec::with_capacity(targets.len());
+                let mut values = Vec::new();
                 for item in tuple.items().iter() {
                     let element = item.expression().expect("slang validates tuple elements");
-                    values.extend(self.converted_values(&element, &targets[values.len()..]));
+                    values.extend(self.evaluated_values(&element));
                 }
                 values
             }
             Expression::FunctionCallExpression(_) | Expression::ConditionalExpression(_) => self
                 .expression_values(node)
                 .into_iter()
-                .zip(targets)
-                .map(|(value, target)| match target {
-                    Some(target) => value.convert(*target, self),
-                    None => value,
-                })
+                .map(|value| (node.clone(), Some(value)))
                 .collect(),
-            _ => match targets[0] {
-                Some(target) => vec![self.converted(node, target)],
-                None => vec![self.expression(node)],
-            },
+            _ if let Expression::StringExpression(_) = node.unwrap_singleton_tuple() => {
+                vec![(node.clone(), None)]
+            }
+            _ => vec![(node.clone(), Some(self.expression(node)))],
+        }
+    }
+
+    /// Converts a value from `evaluated_values` to `target_type`, emitting a string literal it left
+    /// as `converted` does.
+    pub fn converted_evaluated(
+        &mut self,
+        (expression, value): (Expression, Option<Value<'context>>),
+        target_type: MlirType<'context>,
+    ) -> Value<'context> {
+        match value {
+            Some(value) => value.convert(target_type, self),
+            None => self.converted(&expression, target_type),
         }
     }
 
