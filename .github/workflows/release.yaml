@@ -588,7 +588,7 @@ jobs:
       - name: Build changelog
         if: github.ref_type == 'tag' || github.event_name == 'pull_request'
         id: build_changelog
-        uses: mikepenz/release-changelog-builder-action@b0db9d18b53447ef9f940a46c8f31653c4d9f621 # v6.5.0
+        uses: mikepenz/release-changelog-builder-action@fd5e5bd95bc816fdb5da704f80acfdb18895aca6 # v6.6.0
         with:
           fromTag: ${{ needs.get-previous-release.outputs.tag || '' }}
           toTag: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
@@ -632,7 +632,7 @@ jobs:
       - name: Publish release
         if: github.event_name != 'pull_request'
         # zizmor: ignore[superfluous-actions] deliberate: gh-release handles release creation, asset globbing, changelog body, and prerelease flag in one step
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: ${{ needs.prepare.outputs.release_title }}
           generate_release_notes: false
