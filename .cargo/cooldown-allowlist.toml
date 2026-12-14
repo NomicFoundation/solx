@@ -1,11 +1,6 @@
 # Allowlist for cargo-cooldown-check.
 # Add `[[allow.exact]]` entries to skip cooldown for a freshly published crate version.
 
-# pin-project-lite 0.2.19 is the only version not yanked, published 2026-12-02.
-[[allow.exact]]
-crate = "pin-project-lite"
-version = "0.2.19"
-
 # Serde 1.0.230 replaces the yanked 1.0.229 release, published across all three crates.
 [[allow.exact]]
 crate = "serde"
@@ -19,7 +14,7 @@ version = "1.0.230"
 crate = "serde_derive"
 version = "1.0.230"
 
-# serde_json 1.0.157 fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650, published 2026-12-07.
+# find-msvc-tools 0.1.18 comes in with cc 1.13.0, published 2026-12-11.
 [[allow.exact]]
-crate = "serde_json"
-version = "1.0.157"
+crate = "find-msvc-tools"
+version = "0.1.18"
