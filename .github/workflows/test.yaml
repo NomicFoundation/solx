@@ -353,7 +353,7 @@ jobs:
           persist-credentials: false
       - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
-          tool: zizmor@1.33.1
+          tool: zizmor@1.29.0
       # GH_TOKEN enables the online audits (known-vulnerabilities, tag->SHA resolution).
       - name: Run zizmor
         env:
