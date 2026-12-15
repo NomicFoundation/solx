@@ -2385,7 +2385,7 @@ dependencies = [
 [[package]]
 name = "inkwell"
 version = "0.7.1"
-source = "git+https://github.com/NomicFoundation/inkwell?rev=59be29127a8bacf4790a882f21186b9c9d7672d4#59be29127a8bacf4790a882f21186b9c9d7672d4"
+source = "git+https://github.com/NomicFoundation/inkwell?rev=82cb1b32494e2aefe517c1b87b7ee2249d806e9d#82cb1b32494e2aefe517c1b87b7ee2249d806e9d"
 dependencies = [
  "inkwell_internals",
  "libc",
@@ -2398,7 +2398,7 @@ dependencies = [
 [[package]]
 name = "inkwell_internals"
 version = "0.12.0"
-source = "git+https://github.com/NomicFoundation/inkwell?rev=59be29127a8bacf4790a882f21186b9c9d7672d4#59be29127a8bacf4790a882f21186b9c9d7672d4"
+source = "git+https://github.com/NomicFoundation/inkwell?rev=82cb1b32494e2aefe517c1b87b7ee2249d806e9d#82cb1b32494e2aefe517c1b87b7ee2249d806e9d"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2681,7 +2681,7 @@ checksum = "6373607a59f0be73a39b6fe456b8192fcc3585f602af20751600e974dd455e77"
 [[package]]
 name = "llvm-sys"
 version = "211.0.0"
-source = "git+https://github.com/NomicFoundation/llvm-sys.rs?rev=f2406fa3bf57e779929b1336998452b68c9a22b2#f2406fa3bf57e779929b1336998452b68c9a22b2"
+source = "git+https://github.com/NomicFoundation/llvm-sys.rs?rev=ef4d742a82256ed6ae633b1f3d501e73b06b4faf#ef4d742a82256ed6ae633b1f3d501e73b06b4faf"
 dependencies = [
  "anyhow",
  "cc",
