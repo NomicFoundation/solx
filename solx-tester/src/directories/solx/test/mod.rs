@@ -208,10 +208,27 @@ impl SolxTest {
         {
             return None;
         }
-        if !mode.check_pragmas(&self.sources) {
-            return None;
-        }
         Some(())
+    }
+
+    ///
+    /// Whether the test allows the targeted version cell: its pragmas admit the
+    /// Solidity version and its metadata constraint admits the EVM version.
+    ///
+    fn check_version_cell(&self, mode: &Mode) -> bool {
+        if !mode.check_pragmas(&self.sources) {
+            return false;
+        }
+        if let Some(constraint) = self.metadata.evm_version.as_deref()
+            && let Some(evm_version) = crate::version_cell::VersionCell::get().evm_version()
+        {
+            let constraint = solx_solc_test_adapter::EVMVersion::try_from(constraint)
+                .expect("Metadata states a valid EVM version constraint");
+            if !constraint.matches(&evm_version) {
+                return false;
+            }
+        }
+        true
     }
 
     ///
@@ -281,6 +298,19 @@ impl Buildable for SolxTest {
         debug_config: Option<solx_codegen_evm::OutputConfig>,
     ) -> Option<Test> {
         self.check_filters(filters, &mode)?;
+        if !self.check_version_cell(&mode) {
+            if crate::version_cell::VersionCell::get().is_set() {
+                Summary::ignored(
+                    summary,
+                    TestDescription {
+                        group: None,
+                        mode: Some(mode),
+                        selector: self.selector.clone(),
+                    },
+                );
+            }
+            return None;
+        }
 
         let mut contracts = self.metadata.contracts.clone();
         self.push_default_contract(&mut contracts, compiler.allows_multi_contract_files());
@@ -302,7 +332,7 @@ impl Buildable for SolxTest {
                 sources,
                 libraries,
                 &mode,
-                None,
+                crate::version_cell::VersionCell::get().evm_version(),
                 self.metadata.revert_strings,
                 vec![],
                 debug_config,

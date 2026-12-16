@@ -1,4 +1,4 @@
-;! { "cases": [ {
+;! { "evm_version": "=osaka", "cases": [ {
 ;!     "name": "0",
 ;!     "inputs": [
 ;!         {

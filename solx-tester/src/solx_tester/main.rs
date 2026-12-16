@@ -46,6 +46,19 @@ fn main_inner(arguments: Arguments) -> anyhow::Result<()> {
     solx_codegen_evm::initialize_target();
     solx_tester::LLVMOptions::initialize(arguments.llvm_verify_each, arguments.llvm_debug_logging)?;
 
+    solx_tester::VersionCell::initialize(arguments.solidity_version, arguments.evm_version)?;
+    let version_cell = solx_tester::VersionCell::get();
+    if let Some(evm_version) = version_cell.evm_version() {
+        println!(
+            "   {} Solidity {} at EVM version {evm_version}",
+            "Targeting".bright_green().bold(),
+            version_cell
+                .solidity_version()
+                .map(|version| version.to_string())
+                .unwrap_or_else(|| "default".to_owned()),
+        );
+    }
+
     let debug_config = if arguments.debug {
         std::fs::create_dir_all(solx_tester::DEBUG_DIRECTORY)?;
         Some(solx_codegen_evm::OutputConfig::new_debug(

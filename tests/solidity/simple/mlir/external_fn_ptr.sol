@@ -151,7 +151,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.0;
+pragma solidity >=0.8.8;
 
 interface I {
   function h(uint x) external pure returns (uint);

@@ -33,6 +33,7 @@ sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
 solx-compiler-downloader = { path = "../solx-compiler-downloader" }
 solx-benchmark-converter = { path = "../solx-benchmark-converter" }
+semver.workspace = true
 solx-utils = { path = "../solx-utils" }
 
 [target.'cfg(unix)'.dependencies]

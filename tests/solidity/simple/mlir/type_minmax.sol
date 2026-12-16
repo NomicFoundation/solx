@@ -93,7 +93,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.0;
+pragma solidity >=0.8.8;
 
 contract Test {
   enum E { A, B, Test }

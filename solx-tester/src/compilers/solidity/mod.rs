@@ -240,7 +240,7 @@ impl SolidityCompiler {
                 size_fallback: Some(llvm_settings.is_fallback_to_size_enabled),
             },
             evm_version,
-            None,
+            mode.requested_solidity_version.clone(),
             mode.via_ir,
             &solx_standard_json::InputSelection::new(selectors),
             solx_standard_json::InputMetadata::default(),
@@ -602,13 +602,22 @@ impl Compiler for SolidityCompiler {
     fn all_modes(&self) -> Vec<Mode> {
         match (self.language, self.toolchain) {
             (solx_standard_json::InputLanguage::Solidity, Toolchain::Solx) => {
+                let requested_solidity_version = crate::version_cell::VersionCell::get()
+                    .solidity_version()
+                    .cloned();
                 let codegen_versions = vec![(false, self.version.to_owned())];
 
                 super::optimizer_combinations()
                     .into_iter()
                     .cartesian_product(codegen_versions)
                     .map(|(llvm_optimizer_settings, (via_ir, version))| {
-                        SolidityMode::new_solx(version, via_ir, llvm_optimizer_settings).into()
+                        SolidityMode::new_solx(
+                            version,
+                            requested_solidity_version.clone(),
+                            via_ir,
+                            llvm_optimizer_settings,
+                        )
+                        .into()
                     })
                     .collect::<Vec<Mode>>()
             }

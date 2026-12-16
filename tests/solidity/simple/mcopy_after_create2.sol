@@ -1,4 +1,4 @@
-//! { "cases": [ {
+//! { "evm_version": ">=cancun", "cases": [ {
 //!     "name": "mcopy_not_rewritten_to_returndatacopy",
 //!     "inputs": [
 //!         {
@@ -14,7 +14,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.25;
+pragma solidity >=0.8.24;
 
 // Regression test: a heap-to-heap MCOPY that follows a call-like instruction
 // must not be rewritten into a copy from return data. Call-like instructions

@@ -4927,6 +4927,7 @@ dependencies = [
  "rayon",
  "regex",
  "sedregex",
+ "semver 1.0.28",
  "serde",
  "serde_json",
  "solx-benchmark-converter",

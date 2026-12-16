@@ -78,6 +78,12 @@ pub fn run(arguments: Arguments) -> anyhow::Result<()> {
             .arg("--solc-bin-config-path")
             .arg(solc_bin_config_path);
     }
+    if let Some(version) = arguments.solidity_version.as_ref() {
+        command.arg("--solidity-version").arg(version.to_string());
+    }
+    if let Some(version) = arguments.evm_version.as_ref() {
+        command.arg("--evm-version").arg(version.to_string());
+    }
     if arguments.llvm_verify_each {
         command.arg("--llvm-verify-each");
     }

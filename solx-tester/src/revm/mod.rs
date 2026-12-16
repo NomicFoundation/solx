@@ -58,6 +58,24 @@ pub enum REVM {
 }
 
 impl REVM {
+    ///
+    /// The REVM hardfork matching the version cell's EVM version, or the
+    /// newest hardfork when the cell is empty.
+    ///
+    pub fn spec_id() -> revm::primitives::hardfork::SpecId {
+        use revm::primitives::hardfork::SpecId;
+        match crate::version_cell::VersionCell::get().evm_version() {
+            Some(solx_utils::EVMVersion::Istanbul) => SpecId::ISTANBUL,
+            Some(solx_utils::EVMVersion::Berlin) => SpecId::BERLIN,
+            Some(solx_utils::EVMVersion::London) => SpecId::LONDON,
+            Some(solx_utils::EVMVersion::Paris) => SpecId::MERGE,
+            Some(solx_utils::EVMVersion::Shanghai) => SpecId::SHANGHAI,
+            Some(solx_utils::EVMVersion::Cancun) => SpecId::CANCUN,
+            Some(solx_utils::EVMVersion::Prague) => SpecId::PRAGUE,
+            Some(solx_utils::EVMVersion::Osaka) | None => SpecId::OSAKA,
+        }
+    }
+
     /// Default Ethereum chain ID.
     pub const CHAIND_ID: u64 = 1;
     /// Default gas price.
@@ -113,14 +131,14 @@ impl REVM {
             REVM::Tracing(Evm::new_with_inspector(
                 Self::context(),
                 TracerEip3155::new_stdout(),
-                EthInstructions::new_mainnet_with_spec(revm::primitives::hardfork::OSAKA),
-                EthPrecompiles::new(revm::primitives::hardfork::OSAKA),
+                EthInstructions::new_mainnet_with_spec(Self::spec_id()),
+                EthPrecompiles::new(Self::spec_id()),
             ))
         } else {
             REVM::Default(Evm::new(
                 Self::context(),
-                EthInstructions::new_mainnet_with_spec(revm::primitives::hardfork::OSAKA),
-                EthPrecompiles::new(revm::primitives::hardfork::OSAKA),
+                EthInstructions::new_mainnet_with_spec(Self::spec_id()),
+                EthPrecompiles::new(Self::spec_id()),
             ))
         };
         match &mut evm {
@@ -197,21 +215,28 @@ impl REVM {
         calldata: Calldata,
         value: Option<u128>,
     ) -> revm::context::TxEnv {
-        revm::context::TxEnv::builder()
+        let mut builder = revm::context::TxEnv::builder()
             .caller(caller)
             .data(revm::primitives::Bytes::from(calldata.inner))
             .value(revm::primitives::U256::from(value.unwrap_or_default()))
-            .to(address)
-            .blob_hashes(
-                (0..Self::TX_BLOB_HASH_COUNT)
-                    .map(|index| {
-                        let hash = U256::from_str(Self::TX_BLOB_HASH).expect("Always valid")
-                            + U256::from(index);
-                        revm::primitives::B256::from(hash)
-                    })
-                    .collect(),
-            )
-            .max_fee_per_blob_gas(revm::primitives::eip4844::MIN_BLOB_GASPRICE as u128)
+            .to(address);
+        // Blobs exist only from Cancun on. An EIP-4844 transaction is
+        // invalid on an older hardfork, so blobs are attached only when the
+        // version cell allows them.
+        if Self::spec_id().is_enabled_in(revm::primitives::hardfork::SpecId::CANCUN) {
+            builder = builder
+                .blob_hashes(
+                    (0..Self::TX_BLOB_HASH_COUNT)
+                        .map(|index| {
+                            let hash = U256::from_str(Self::TX_BLOB_HASH).expect("Always valid")
+                                + U256::from(index);
+                            revm::primitives::B256::from(hash)
+                        })
+                        .collect(),
+                )
+                .max_fee_per_blob_gas(revm::primitives::eip4844::MIN_BLOB_GASPRICE as u128);
+        }
+        builder
             .gas_price(Self::GAS_PRICE as u128)
             .gas_limit(Self::BLOCK_GAS_LIMIT)
             .build_fill()
@@ -422,7 +447,7 @@ impl REVM {
             .with_bundle_update()
             .build();
 
-        Context::new(state, revm::primitives::hardfork::OSAKA)
+        Context::new(state, Self::spec_id())
     }
 
     ///
