@@ -22,8 +22,9 @@ use solx_utils::ContractName;
 /// Typed Slang parse of a test's sources.
 ///
 /// The tester parses sources itself because the AST JSON emitted by the compiler is
-/// serialize-only upstream and cannot be read back into typed nodes. Parsing at the
-/// latest language version and EVM target mirrors solx.
+/// serialize-only upstream and cannot be read back into typed nodes. The view is parsed
+/// at the latest language version and EVM target, which every construct it inspects
+/// survives.
 ///
 pub struct SlangAst {
     /// The parsed compilation unit.
@@ -50,6 +51,17 @@ impl SlangAst {
             resolver: VerbatimImportResolver,
         });
         Self { unit, files }
+    }
+
+    ///
+    /// Whether every source's version pragmas admit `version`, by Slang's own
+    /// pragma inference.
+    ///
+    pub fn admits(sources: &[(String, String)], version: &semver::Version) -> bool {
+        sources.iter().all(|(_path, source_code)| {
+            slang_solidity_v2::utils::infer_language_versions(source_code)
+                .matches(version.to_owned())
+        })
     }
 
     ///

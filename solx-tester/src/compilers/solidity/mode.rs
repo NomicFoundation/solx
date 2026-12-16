@@ -2,8 +2,6 @@
 //! Unified Solidity mode for all toolchains.
 //!
 
-use itertools::Itertools;
-
 use solx_solc_test_adapter::ABIEncoderV1Only;
 use solx_solc_test_adapter::CompileViaYul;
 use solx_solc_test_adapter::Params;
@@ -20,6 +18,9 @@ use crate::compilers::solidity::slang_ast::SlangAst;
 pub struct Mode {
     /// The Solidity compiler version.
     pub solc_version: semver::Version,
+    /// The Solidity version requested for the run, which the sources are compiled as and
+    /// filtered against.
+    pub requested_solidity_version: Option<semver::Version>,
     /// Whether to enable the Yul IR path (true) or EVMLA path (false).
     pub via_ir: bool,
     /// The LLVM optimizer settings (used by solx toolchain).
@@ -34,6 +35,7 @@ impl Mode {
     ///
     pub fn new_solx(
         solc_version: semver::Version,
+        requested_solidity_version: Option<semver::Version>,
         via_ir: bool,
         mut llvm_optimizer_settings: solx_codegen_evm::OptimizerSettings,
     ) -> Self {
@@ -43,6 +45,7 @@ impl Mode {
 
         Self {
             solc_version,
+            requested_solidity_version,
             via_ir,
             llvm_optimizer_settings: Some(llvm_optimizer_settings),
             solc_optimize: None,
@@ -55,6 +58,7 @@ impl Mode {
     pub fn new_solc(solc_version: semver::Version, via_ir: bool, solc_optimize: bool) -> Self {
         Self {
             solc_version,
+            requested_solidity_version: None,
             via_ir,
             llvm_optimizer_settings: None,
             solc_optimize: Some(solc_optimize),
@@ -76,6 +80,16 @@ impl Mode {
     }
 
     ///
+    /// The Solidity version the sources are compiled as: the requested one, or the
+    /// compiler's own.
+    ///
+    pub fn solidity_version(&self) -> &semver::Version {
+        self.requested_solidity_version
+            .as_ref()
+            .unwrap_or(&self.solc_version)
+    }
+
+    ///
     /// Checks if the mode is compatible with the source code pragmas. Tests pinned to
     /// `pragma abicoder v1` are incompatible.
     ///
@@ -84,29 +98,15 @@ impl Mode {
             return false;
         }
 
-        // Strip pre-release for pragma matching since semver pre-release versions
-        // have special matching rules that don't work well with Solidity pragmas.
-        // E.g., ">=0.8.0" should match "0.8.39-develop" but semver doesn't agree.
-        let version_for_pragma = semver::Version::new(
-            self.solc_version.major,
-            self.solc_version.minor,
-            self.solc_version.patch,
+        // Pre-release is stripped since solc pragmas know no pre-release:
+        // `>=0.8.0` must match a `0.8.39-develop` compiler.
+        let solidity_version = self.solidity_version();
+        let version = semver::Version::new(
+            solidity_version.major,
+            solidity_version.minor,
+            solidity_version.patch,
         );
-
-        sources.iter().all(|(_, source_code)| {
-            match source_code.lines().find_map(|line| {
-                let mut split = line.split_whitespace();
-                if let (Some("pragma"), Some("solidity")) = (split.next(), split.next()) {
-                    let version = split.join(",").replace(';', "");
-                    semver::VersionReq::parse(version.as_str()).ok()
-                } else {
-                    None
-                }
-            }) {
-                Some(pragma_version_req) => pragma_version_req.matches(&version_for_pragma),
-                None => true,
-            }
-        })
+        SlangAst::admits(sources, &version)
     }
 
     ///

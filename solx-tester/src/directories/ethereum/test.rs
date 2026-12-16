@@ -93,10 +93,20 @@ impl EthereumTest {
         if !mode.check_ethereum_tests_params(&self.test.params) {
             return None;
         }
-        if !mode.check_pragmas(&self.test.sources) {
-            return None;
-        }
         Some(())
+    }
+
+    ///
+    /// Whether the test allows the targeted version cell: its pragmas admit the
+    /// Solidity version and its params admit the EVM version.
+    ///
+    fn check_version_cell(&self, mode: &Mode) -> bool {
+        if let Some(evm_version) = crate::version_cell::VersionCell::get().evm_version()
+            && !self.test.params.evm_version.matches(&evm_version)
+        {
+            return false;
+        }
+        mode.check_pragmas(&self.test.sources)
     }
 
     ///
@@ -211,6 +221,19 @@ impl Buildable for EthereumTest {
         debug_config: Option<solx_codegen_evm::OutputConfig>,
     ) -> Option<Test> {
         self.check_filters(filters, &mode)?;
+        if !self.check_version_cell(&mode) {
+            if crate::version_cell::VersionCell::get().is_set() {
+                Summary::ignored(
+                    summary,
+                    TestDescription {
+                        group: None,
+                        mode: Some(mode),
+                        selector: self.selector.clone(),
+                    },
+                );
+            }
+            return None;
+        }
 
         let mut calls = self.test.calls.clone();
         self.insert_deploy_calls(&mut calls);
@@ -236,12 +259,15 @@ impl Buildable for EthereumTest {
             }
         };
 
-        let evm_version = self
-            .test
-            .params
-            .evm_version
-            .newest_matching()
-            .expect("check_filters skips tests no supported EVM version satisfies");
+        let evm_version = match crate::version_cell::VersionCell::get().evm_version() {
+            Some(evm_version) => evm_version,
+            None => self
+                .test
+                .params
+                .evm_version
+                .newest_matching()
+                .expect("check_filters skips tests no supported EVM version satisfies"),
+        };
         let evm_input = match compiler
             .compile_for_evm(
                 self.selector.to_string(),

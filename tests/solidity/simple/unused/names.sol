@@ -1,4 +1,4 @@
-//! { "modes": [ "E" ], "cases": [ {
+//! { "evm_version": ">=cancun", "modes": [ "E" ], "cases": [ {
 //!     "name": "builtins",
 //!     "inputs": [ { "method": "builtins", "calldata": [] } ],
 //!     "expected": [ "1" ]

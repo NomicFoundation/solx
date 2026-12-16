@@ -15,6 +15,7 @@ pub(crate) mod summary;
 pub(crate) mod test;
 pub(crate) mod toolchain;
 pub(crate) mod utils;
+pub(crate) mod version_cell;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -38,6 +39,7 @@ pub use crate::filters::Filters;
 pub use crate::revm::REVM;
 pub use crate::summary::Summary;
 pub use crate::toolchain::Toolchain;
+pub use crate::version_cell::VersionCell;
 pub use solx_dev::Workflow;
 
 /// The debug directory path.

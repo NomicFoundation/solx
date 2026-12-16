@@ -2980,7 +2980,7 @@ entries:
       snark.sol:
         hash: '0xd9fa8c4505e4bed5b5c49b1825435b71'
         enabled: true
-        version: '>=0.4.21'
+        version: '>=0.8.13'
       strings.sol:
         hash: '0xeddf5f407bf9fd7c35044a4fa14d6146'
         enabled: true

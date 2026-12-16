@@ -1,4 +1,4 @@
-//! {
+//! { "evm_version": ">=cancun",
 //!     "modes": [
 //!         "E"
 //!     ],
@@ -72,7 +72,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.0;
+pragma solidity >=0.8.28;
 
 enum E { A, B, Test }
 

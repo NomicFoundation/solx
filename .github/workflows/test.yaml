@@ -324,6 +324,18 @@ jobs:
           dir="target/${TARGET:+${TARGET}/}release"
           "${dir}/solx-tester${EXE}" --solidity-compiler "${dir}/slang${EXE}"
 
+      # Three cells of the version matrix: the oldest Solidity version, the
+      # newest pre-Paris one, and an off-diagonal EVM version.
+      - name: Run solx-tester at version cells
+        if: matrix.tester && runner.os == 'Linux'
+        env:
+          TARGET: ${{ matrix.target || '' }}
+        run: |
+          dir="target/${TARGET:+${TARGET}/}release"
+          "${dir}/solx-tester" --solidity-compiler "${dir}/slang" --solidity-version 0.8.0
+          "${dir}/solx-tester" --solidity-compiler "${dir}/slang" --solidity-version 0.8.17
+          "${dir}/solx-tester" --solidity-compiler "${dir}/slang" --solidity-version 0.8.25 --evm-version shanghai
+
   actionlint:
     name: Lint GitHub Actions workflows
     runs-on: ubuntu-26.04

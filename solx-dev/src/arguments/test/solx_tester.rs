@@ -64,6 +64,14 @@ pub struct SolxTester {
     #[arg(long)]
     pub solidity_compiler: Option<PathBuf>,
 
+    /// Solidity version to compile the admitting tests as.
+    #[arg(long)]
+    pub solidity_version: Option<semver::Version>,
+
+    /// EVM version to produce bytecode for and run REVM at.
+    #[arg(long)]
+    pub evm_version: Option<solx_utils::EVMVersion>,
+
     /// Workflow: `build` (compile only) or `run` (compile and run).
     #[arg(long, value_enum, ignore_case = true)]
     pub workflow: Option<Workflow>,

@@ -20,6 +20,9 @@ pub struct Metadata {
     pub modes: Option<Vec<String>>,
     /// The toolchain filter.
     pub toolchains: Option<Vec<String>>,
+    /// The EVM version constraint, in the upstream corpus form such as `>=cancun`.
+    #[serde(default)]
+    pub evm_version: Option<String>,
     /// The test group.
     pub group: Option<String>,
     /// The test contracts as `instance -> path`.
