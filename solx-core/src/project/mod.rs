@@ -65,6 +65,8 @@ impl Project {
     ) -> anyhow::Result<Self> {
         let ast_jsons = output
             .sources
+            .as_mut()
+            .expect("Output::new initializes sources")
             .iter_mut()
             .map(|(path, source)| (path.to_owned(), source.ast.take()))
             .collect::<BTreeMap<String, Option<Box<RawValue>>>>();
@@ -180,18 +182,9 @@ impl Project {
             .map(|(path, mut source)| {
                 let contract_name = solx_utils::ContractName::new(path.clone(), None);
 
-                let source_code = match source.try_resolve() {
-                    Ok(()) => match source.take_content() {
-                        Some(content) => content,
-                        None => {
-                            return (
-                                contract_name,
-                                Err(anyhow::anyhow!("Source content is missing for `{path}`")),
-                            );
-                        }
-                    },
-                    Err(error) => return (contract_name, Err(error)),
-                };
+                let source_code = source.take_content().expect(
+                    "resolve_sources retains only sources with content, and try_from_llvm_ir_paths reads each file",
+                );
 
                 let metadata = if output_selection.check_selection(
                     path.as_str(),

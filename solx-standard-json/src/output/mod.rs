@@ -29,9 +29,9 @@ pub struct Output {
     /// File-contract mapping.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub contracts: BTreeMap<String, BTreeMap<String, Contract>>,
-    /// Source code mapping data.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub sources: BTreeMap<String, Source>,
+    /// Source code mapping data, omitted in the fatal-error output of `Output::new_with_messages`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sources: Option<BTreeMap<String, Source>>,
     /// Compilation errors and warnings.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub errors: Vec<JsonOutputError>,
@@ -55,7 +55,7 @@ impl Output {
 
         Self {
             contracts: BTreeMap::new(),
-            sources,
+            sources: Some(sources),
             errors: Vec::new(),
             benchmarks: Vec::new(),
         }
@@ -69,7 +69,7 @@ impl Output {
     pub fn new_with_messages(messages: Arc<Mutex<Vec<JsonOutputError>>>) -> Self {
         Self {
             contracts: BTreeMap::new(),
-            sources: BTreeMap::new(),
+            sources: None,
             errors: messages.lock_sync().drain(..).collect(),
             benchmarks: Vec::new(),
         }
@@ -79,7 +79,7 @@ impl Output {
     /// Prunes the output JSON and prints it to stdout.
     ///
     pub fn write_and_exit(mut self, output_selection: &InputSettingsSelection) -> ! {
-        for (path, source) in self.sources.iter_mut() {
+        for (path, source) in self.sources.iter_mut().flatten() {
             if !output_selection.check_selection(path.as_str(), None, InputSettingsSelector::AST) {
                 source.ast = None;
             }
@@ -134,6 +134,15 @@ impl Output {
     pub fn push_error(&mut self, path: &str, error: anyhow::Error) {
         self.errors
             .push(JsonOutputError::new_error_contract(Some(path), error));
+    }
+
+    ///
+    /// URL read errors are reported alongside the compilation results for the sources that resolved.
+    ///
+    pub fn has_compilation_errors(&self) -> bool {
+        self.errors
+            .iter()
+            .any(|message| message.severity == "error" && message.r#type != "IOError")
     }
 }
 

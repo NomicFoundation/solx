@@ -1,0 +1,29 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "tests/data/contracts/solidity/Missing.sol": {
+      "urls": [
+        "tests/data/contracts/solidity/missing-source-one.sol"
+      ]
+    },
+    "tests/data/contracts/solidity/PragmaCaret.sol": {
+      "urls": [
+        "tests/data/contracts/solidity/PragmaCaret.sol"
+      ]
+    }
+  },
+  "settings": {
+    "evmVersion": "cancun",
+    "metadata": {
+      "appendCBOR": false
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode.object"
+        ]
+      }
+    }
+  }
+}

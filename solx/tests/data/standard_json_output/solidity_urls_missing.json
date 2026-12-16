@@ -1,0 +1,19 @@
+{
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Cannot import url (\"tests/data/contracts/solidity\\missing-source-one.sol\"): File not found. Searched the following locations: \"\".",
+      "message": "Cannot import url (\"tests/data/contracts/solidity\\missing-source-one.sol\"): File not found. Searched the following locations: \"\".",
+      "severity": "error",
+      "type": "IOError"
+    },
+    {
+      "component": "general",
+      "formattedMessage": "Cannot import url (\"tests/data/contracts/solidity/missing-source-two.sol\"): File not found. Searched the following locations: \"\".",
+      "message": "Cannot import url (\"tests/data/contracts/solidity/missing-source-two.sol\"): File not found. Searched the following locations: \"\".",
+      "severity": "error",
+      "type": "IOError"
+    }
+  ],
+  "sources": {}
+}

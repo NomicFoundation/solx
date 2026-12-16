@@ -1,0 +1,27 @@
+{
+  "contracts": {
+    "Test.ll": {
+      "Test.ll": {
+        "evm": {
+          "bytecode": {
+            "object": "5b63000000658063000000115f395ff3fe5b6020355f359063ffffffff6020351663ffffffff5f351603602a57505063ffffffff5f35605c565b505b8160030b8160030b12918282028103921502900381918063ffffffff1663ffffffff831603602857905063ffffffff91505b165f5260205ff3fe"
+          }
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Cannot import url (\"tests/data/contracts/llvm_ir/Missing.ll\"): File not found. Searched the following locations: \"\".",
+      "message": "Cannot import url (\"tests/data/contracts/llvm_ir/Missing.ll\"): File not found. Searched the following locations: \"\".",
+      "severity": "error",
+      "type": "IOError"
+    }
+  ],
+  "sources": {
+    "Test.ll": {
+      "id": 0
+    }
+  }
+}

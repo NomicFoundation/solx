@@ -1,0 +1,23 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "tests/data/contracts/solidity/PragmaCaret.sol": {
+      "urls": [
+        "tests/data/contracts/solidity\\missing-source-one.sol",
+        "tests/data/contracts/solidity/missing-source-two.sol",
+        "tests/data/contracts/solidity/PragmaCaret.sol",
+        "tests/data/contracts/solidity/missing-source-after-success.sol",
+        "tests/data/contracts/solidity/SlangTest.sol"
+      ]
+    }
+  },
+  "settings": {
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi"
+        ]
+      }
+    }
+  }
+}

@@ -117,6 +117,48 @@ impl Error {
     }
 
     ///
+    /// Reports a failed URL read as an `IOError` when no URL resolves.
+    ///
+    pub fn new_url_error<S>(message: S) -> Self
+    where
+        S: std::fmt::Display,
+    {
+        let message = message.to_string();
+        Self {
+            component: "general".to_owned(),
+            error_code: None,
+            slang_error_code: None,
+            formatted_message: message.clone(),
+            message,
+            severity: "error".to_owned(),
+            source_location: None,
+            secondary_source_location: None,
+            r#type: "IOError".to_owned(),
+        }
+    }
+
+    ///
+    /// Reports a failed URL read as a warning when a later URL resolves.
+    ///
+    pub fn new_url_warning<S>(message: S) -> Self
+    where
+        S: std::fmt::Display,
+    {
+        let message = message.to_string();
+        Self {
+            component: "general".to_owned(),
+            error_code: None,
+            slang_error_code: None,
+            formatted_message: message.clone(),
+            message,
+            severity: "warning".to_owned(),
+            source_location: None,
+            secondary_source_location: None,
+            r#type: "Warning".to_owned(),
+        }
+    }
+
+    ///
     /// Creates a new simple error with a contract data.
     ///
     pub fn new_error_contract<S>(path: Option<&str>, message: S) -> Self
