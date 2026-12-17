@@ -14,7 +14,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.0;
+pragma solidity >=0.8.3;
 
 // The KeccakCaching shape, fixed upstream in 0.8.3. A cached Keccak-256
 // result must not be reused after a write to the hashed memory.

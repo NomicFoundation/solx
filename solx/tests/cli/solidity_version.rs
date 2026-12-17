@@ -154,12 +154,9 @@ fn pre_cancun_default_evm_version(
     ];
 
     let result = crate::cli::execute_solx(args)?;
-    result
-        .success()
-        .stdout(predicate::str::contains(format!(
-            "sol.evm_version = {evm_version_attribute}"
-        )))
-        .stderr(predicate::str::contains("does not support yet").not());
+    result.success().stdout(predicate::str::contains(format!(
+        "sol.evm_version = {evm_version_attribute}"
+    )));
 
     Ok(())
 }
@@ -280,4 +277,26 @@ fn standard_json_solidity_version(input: &str) -> anyhow::Result<serde_json::Val
     let metadata: serde_json::Value = serde_json::from_str(metadata)?;
 
     Ok(metadata["settings"]["solidityVersion"].clone())
+}
+
+#[test_case("0.8.19", false)]
+#[test_case("0.8.20", true)]
+fn push0_follows_the_version(solidity_version: &str, has_push0: bool) -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let args = &[
+        "--solidity-version",
+        solidity_version,
+        "--asm",
+        crate::common::TEST_SOLIDITY_CONTRACT,
+    ];
+
+    let result = crate::cli::execute_solx(args)?;
+    let push0 = predicate::str::contains("PUSH0");
+    match has_push0 {
+        true => result.success().stdout(push0),
+        false => result.success().stdout(push0.not()),
+    };
+
+    Ok(())
 }

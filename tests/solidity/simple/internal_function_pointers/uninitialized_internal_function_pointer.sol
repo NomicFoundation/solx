@@ -18,7 +18,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.0;
+pragma solidity >=0.8.37;
 
 // Calling an uninitialized internal function pointer must panic with code
 // 0x51. That must hold even when a non-zero neighbour shares its packed

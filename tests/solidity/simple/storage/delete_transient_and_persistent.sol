@@ -1,4 +1,4 @@
-//! { "cases": [ {
+//! { "evm_version": ">=cancun", "cases": [ {
 //!     "name": "default",
 //!     "inputs": [
 //!         {
@@ -14,7 +14,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.28;
+pragma solidity >=0.8.34;
 
 // Transient and persistent variables share slot numbers but live in
 // separate spaces. A delete on one must never touch the other. This is the

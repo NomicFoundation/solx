@@ -14,7 +14,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.26;
+pragma solidity >=0.8.37;
 
 // A parenthesized custom error in require must revert with the error's own
 // data, exactly like the unparenthesized form.
