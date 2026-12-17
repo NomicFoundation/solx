@@ -15,7 +15,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.29;
+pragma solidity >=0.8.32;
 
 // solc accepts no deeper base. This one puts the array's last element one
 // slot before the end of storage. It is the closest reachable relative of

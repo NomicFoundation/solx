@@ -14,7 +14,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.5;
+pragma solidity >=0.8.26;
 
 // Named error arguments encode in declaration order. In legacy solc they
 // also evaluate in declaration order. Named call and struct arguments do the

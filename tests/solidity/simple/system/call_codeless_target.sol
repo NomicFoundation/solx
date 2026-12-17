@@ -26,11 +26,25 @@
 //!         ],
 //!         "exception": true
 //!     }
+//! }, {
+//!     "name": "uncatchable",
+//!     "inputs": [
+//!         {
+//!             "method": "uncatchable",
+//!             "calldata": [
+//!             ]
+//!         }
+//!     ],
+//!     "expected": {
+//!         "return_data": [
+//!         ],
+//!         "exception": true
+//!     }
 //! } ] }
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.0;
+pragma solidity >=0.8.10;
 
 interface IValue {
     function get() external returns (uint256);
@@ -52,5 +66,13 @@ contract Test {
 
     function withoutReturnData() external {
         IPing(address(0xdead)).ping();
+    }
+
+    function uncatchable() external returns (uint256) {
+        try IValue(address(0xdead)).get() returns (uint256 value) {
+            return value;
+        } catch {
+            return 42;
+        }
     }
 }

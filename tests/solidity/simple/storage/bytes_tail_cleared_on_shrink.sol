@@ -15,7 +15,7 @@
 
 // SPDX-License-Identifier: MIT
 
-pragma solidity >=0.8.0;
+pragma solidity >=0.8.15;
 
 // Shrinking a long storage bytes value must clear its tail slots. The bytes
 // a later push() grows back into must read zero, not the old data. This is
