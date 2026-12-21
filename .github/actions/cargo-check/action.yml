@@ -6,7 +6,7 @@ runs:
   steps:
 
     - name: Install rustc nightly
-      uses: ./.github/actions/setup-rust
+      uses: $/.github/actions/setup-rust
       with:
         toolchain: nightly
 

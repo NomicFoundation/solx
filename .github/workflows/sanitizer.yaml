@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
           # Full history for the filter's git-diff mode.
           fetch-depth: 0
-      - uses: ./.github/actions/code-changes
+      - uses: $/.github/actions/code-changes
         id: filter
 
   cooldown-check:
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/cooldown-check
+      - uses: $/.github/actions/cooldown-check
 
   sanitizer:
     needs: [label-check, cooldown-check]
@@ -82,10 +82,10 @@ jobs:
           persist-credentials: false
 
       - name: Checkout submodules
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
@@ -96,7 +96,7 @@ jobs:
       # build-toolchain's inputs so it restores from the warm standard cache;
       # the sanitized build below covers everything the test executables link.
       - name: Build LLVM for TableGen
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           local-cache-dir: ../llvm-cache
           build-type: RelWithDebInfo
@@ -109,7 +109,7 @@ jobs:
           rm -rf target-llvm/build-final
 
       - name: Build LLVM
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           local-cache-dir: ../llvm-cache
           build-type: RelWithDebInfo
@@ -117,7 +117,7 @@ jobs:
           enable-assertions: 'true'
 
       - name: Run tests
-        uses: ./.github/actions/rust-unit-tests
+        uses: $/.github/actions/rust-unit-tests
         with:
           target: ${{ env.TARGET }}
           sanitizer: ${{ env.RUST_SANITIZER }}

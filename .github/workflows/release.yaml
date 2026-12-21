@@ -89,7 +89,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.ref || '' }}
-      - uses: ./.github/actions/cooldown-check
+      - uses: $/.github/actions/cooldown-check
 
   # ───────────────────────────────────────────────
   # Stage 0: Build matrix & platform binaries
@@ -187,14 +187,14 @@ jobs:
 
       - name: Prepare Windows env
         if: runner.os == 'Windows'
-        uses: ./.github/actions/prepare-msys
+        uses: $/.github/actions/prepare-msys
 
       - name: Setup SFW
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
 
       # Tag releases build LLVM from source so their provenance attestation covers it.
       - name: Build LLVM
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           build-type: Release
           enable-assertions: 'false'
@@ -217,7 +217,7 @@ jobs:
         run: echo "BINDGEN_EXTRA_CLANG_ARGS=--target=x86_64-w64-windows-gnu" >> "${GITHUB_ENV}"
 
       - name: Build slang
-        uses: ./.github/actions/build-rust
+        uses: $/.github/actions/build-rust
         with:
           target: ${{ matrix.target }}
           release-suffix: ${{ format('{0}-{1}', matrix.release-suffix, github.ref_type == 'tag' && format('v{0}', needs.prepare-matrix.outputs.version) || needs.prepare-matrix.outputs.prerelease-suffix || 'notag') }}
@@ -704,7 +704,7 @@ jobs:
   deploy-docs:
     if: github.ref_type == 'tag'
     needs: [prepare, publish]
-    uses: ./.github/workflows/deploy-docs.yaml
+    uses: $/.github/workflows/deploy-docs.yaml
     with:
       deploy: true
       version: ${{ format('v{0}', needs.prepare.outputs.version_or_sha) }}
