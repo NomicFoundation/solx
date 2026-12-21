@@ -7,6 +7,6 @@ description: >-
 runs:
   using: composite
   steps:
-    - uses: ./.github/actions/setup-rust
+    - uses: $/.github/actions/setup-rust
 
     - uses: NomicFoundation/cargo-cooldown-check@0e9231d9dc6084e8ed2e2eee2fa812f27776cab8 # v0.2.0

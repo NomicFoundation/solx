@@ -2762,7 +2762,7 @@ checksum = "7ebb8d8732c6a6df3d8f032a82911cfc747e00efb95cc46e8d0acd5b5b88570c"
 [[package]]
 name = "melior"
 version = "0.26.9"
-source = "git+https://github.com/NomicFoundation/melior?rev=f68f5ba4f4862cccb560f24b536528f2f7b6221c#f68f5ba4f4862cccb560f24b536528f2f7b6221c"
+source = "git+https://github.com/NomicFoundation/melior?rev=b1054f2347fd5bd884f525939186507958e76dc8#b1054f2347fd5bd884f525939186507958e76dc8"
 dependencies = [
  "melior-macro",
  "mlir-sys",
@@ -2771,7 +2771,7 @@ dependencies = [
 [[package]]
 name = "melior-macro"
 version = "0.19.5"
-source = "git+https://github.com/NomicFoundation/melior?rev=f68f5ba4f4862cccb560f24b536528f2f7b6221c#f68f5ba4f4862cccb560f24b536528f2f7b6221c"
+source = "git+https://github.com/NomicFoundation/melior?rev=b1054f2347fd5bd884f525939186507958e76dc8#b1054f2347fd5bd884f525939186507958e76dc8"
 dependencies = [
  "comrak",
  "convert_case 0.11.0",
