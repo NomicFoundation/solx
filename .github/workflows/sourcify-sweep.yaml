@@ -55,7 +55,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/cooldown-check
+      - uses: $/.github/actions/cooldown-check
 
   build:
     name: Build
@@ -88,12 +88,12 @@ jobs:
           persist-credentials: false
 
       - name: Free disk space (Linux)
-        uses: ./.github/actions/free-disk-space-linux
+        uses: $/.github/actions/free-disk-space-linux
 
       # Standard toolchain configuration (RelWithDebInfo + assertions + MLIR):
       # the LLVM cache that cache-warmup.yaml keeps warm on hosted runners.
       - name: Build toolchain
-        uses: ./.github/actions/build-toolchain
+        uses: $/.github/actions/build-toolchain
 
       - name: Cache cargo artifacts
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3

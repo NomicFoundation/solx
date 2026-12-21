@@ -41,7 +41,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/cooldown-check
+      - uses: $/.github/actions/cooldown-check
 
   integration:
     needs: [trigger-check, cooldown-check]
@@ -85,29 +85,29 @@ jobs:
           path: temp-solx-main
 
       - name: Checkout submodules (PR)
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
 
       - name: Checkout submodules (main)
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
         continue-on-error: true
         with:
           working-directory: temp-solx-main
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
       - name: Build LLVM
         id: build-llvm-pr
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           local-cache-dir: ../llvm-cache
           build-type: Release
           enable-assertions: 'false'
 
       - name: Build LLVM (main)
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         continue-on-error: true
         with:
           local-cache-dir: ../llvm-cache

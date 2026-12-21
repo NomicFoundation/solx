@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
           # Full history for the filter's git-diff mode.
           fetch-depth: 0
-      - uses: ./.github/actions/code-changes
+      - uses: $/.github/actions/code-changes
         id: filter
 
   cooldown-check:
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/cooldown-check
+      - uses: $/.github/actions/cooldown-check
 
   compile-benchmark:
     needs: cooldown-check
@@ -96,15 +96,15 @@ jobs:
           path: temp-solx-main
 
       - name: Checkout submodules (PR)
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
 
       - name: Checkout submodules (main)
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
         with:
           working-directory: temp-solx-main
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
@@ -112,14 +112,14 @@ jobs:
       # configuration so the three-way comparison is apples-to-apples.
       - name: Build LLVM
         id: build-llvm-pr
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           local-cache-dir: ../llvm-cache
           build-type: Release
           enable-assertions: 'false'
 
       - name: Build LLVM (main)
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           local-cache-dir: ../llvm-cache
           working-dir: temp-solx-main

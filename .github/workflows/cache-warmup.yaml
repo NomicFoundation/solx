@@ -67,10 +67,10 @@ jobs:
 
       - name: Free disk space (Linux)
         if: runner.os == 'Linux' && matrix.image != ''
-        uses: ./.github/actions/free-disk-space-linux
+        uses: $/.github/actions/free-disk-space-linux
 
       - name: Build toolchain
-        uses: ./.github/actions/build-toolchain
+        uses: $/.github/actions/build-toolchain
         with:
           refresh-ccache: ${{ github.event_name == 'schedule' }}
 
@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
 
       - name: Free disk space (Linux)
-        uses: ./.github/actions/free-disk-space-linux
+        uses: $/.github/actions/free-disk-space-linux
 
       - name: Checkout submodules
         run: |
@@ -114,12 +114,12 @@ jobs:
           git submodule update --force --depth=1 --checkout
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
       - name: Build LLVM
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           build-type: RelWithDebInfo
           enable-assertions: 'true'
@@ -151,7 +151,7 @@ jobs:
           persist-credentials: false
 
       - name: Free disk space (Linux)
-        uses: ./.github/actions/free-disk-space-linux
+        uses: $/.github/actions/free-disk-space-linux
 
       - name: Checkout submodules
         run: |
@@ -159,12 +159,12 @@ jobs:
           git submodule update --force --depth=1 --checkout
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
       - name: Build LLVM
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           build-type: Release
           enable-assertions: 'false'
@@ -196,7 +196,7 @@ jobs:
           persist-credentials: false
 
       - name: Free disk space (Linux)
-        uses: ./.github/actions/free-disk-space-linux
+        uses: $/.github/actions/free-disk-space-linux
 
       - name: Checkout submodules
         run: |
@@ -204,12 +204,12 @@ jobs:
           git submodule update --force --depth=1 --checkout
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
       - name: Build LLVM
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           build-type: Release
           enable-assertions: 'false'
