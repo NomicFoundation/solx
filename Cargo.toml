@@ -65,7 +65,7 @@ rev = "a2f434b4296c173dca6a28c9d6f4f303619f297d"
 # MLIR
 [workspace.dependencies.melior]
 git = "https://github.com/NomicFoundation/melior"
-rev = "f68f5ba4f4862cccb560f24b536528f2f7b6221c"
+rev = "b1054f2347fd5bd884f525939186507958e76dc8"
 
 # LLVM
 [workspace.dependencies.inkwell]
