@@ -47,11 +47,9 @@ impl Profiler {
         code_segment: CodeSegment,
         description: &str,
         optimizer_mode: &str,
-        spill_area_size: Option<u64>,
     ) -> Rc<RefCell<Run>> {
         self.start_run(format!(
-            "{full_path}:{code_segment}/{description}/{optimizer_mode}/SpillArea({})",
-            spill_area_size.unwrap_or_default()
+            "{full_path}:{code_segment}/{description}/{optimizer_mode}"
         ))
     }
 
@@ -63,8 +61,12 @@ impl Profiler {
             .iter()
             .map(|(name, run)| {
                 let run = run.borrow();
+                let name = match run.spill_area_size {
+                    Some(spill_area_size) => format!("{name}/SpillArea({spill_area_size})"),
+                    None => name.clone(),
+                };
                 (
-                    name.clone(),
+                    name,
                     run.duration.expect("Always exists").as_micros() as u64,
                 )
             })

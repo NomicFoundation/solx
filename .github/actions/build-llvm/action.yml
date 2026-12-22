@@ -308,6 +308,8 @@ runs:
         verbose: 2
         # Save ccache saves it before the ccache stamp, which its post-job hook would run after.
         save: false
+        # Homebrew ships no macOS Intel bottles, so `brew install ccache` builds its toolchain from source.
+        install: ${{ runner.os == 'macOS' && runner.arch == 'X64' && 'binary' || 'detect' }}
 
     - name: Build LLVM
       if: steps.llvm-plan.outputs.build == 'true'
