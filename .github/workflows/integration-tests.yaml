@@ -41,7 +41,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/cooldown-check
+      - uses: $/.github/actions/cooldown-check
 
   integration:
     needs: [trigger-check, cooldown-check]
@@ -59,7 +59,7 @@ jobs:
       options: -m 48g
     env:
       # renovate: datasource=github-releases depName=foundry-rs/foundry
-      FOUNDRY_VERSION: "v1.10.0"
+      FOUNDRY_VERSION: "v1.10.1"
     steps:
       - name: Checkout PR
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,29 +85,29 @@ jobs:
           path: temp-solx-main
 
       - name: Checkout submodules (PR)
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
 
       - name: Checkout submodules (main)
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
         continue-on-error: true
         with:
           working-directory: temp-solx-main
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
       - name: Build LLVM
         id: build-llvm-pr
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           local-cache-dir: ../llvm-cache
           build-type: Release
           enable-assertions: 'false'
 
       - name: Build LLVM (main)
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         continue-on-error: true
         with:
           local-cache-dir: ../llvm-cache
@@ -244,7 +244,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 

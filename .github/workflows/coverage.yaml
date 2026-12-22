@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/cooldown-check
+      - uses: $/.github/actions/cooldown-check
 
   coverage:
     needs: cooldown-check
@@ -69,10 +69,10 @@ jobs:
           persist-credentials: false
 
       - name: Free disk space (Linux)
-        uses: ./.github/actions/free-disk-space-linux
+        uses: $/.github/actions/free-disk-space-linux
 
       - name: Checkout submodules
-        uses: ./.github/actions/checkout-submodules
+        uses: $/.github/actions/checkout-submodules
 
       # Instrumented Rust and the instrumented LLVM link their profile
       # runtimes into one binary, and llvm-profdata reads one raw format.
@@ -86,7 +86,7 @@ jobs:
           fi
 
       - name: Setup SFW (optional)
-        uses: ./.github/actions/setup-sfw
+        uses: $/.github/actions/setup-sfw
         with:
           optional: 'true'
 
@@ -100,7 +100,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build LLVM
-        uses: ./.github/actions/build-llvm
+        uses: $/.github/actions/build-llvm
         with:
           build-type: 'Release'
           enable-assertions: 'false'
@@ -108,7 +108,7 @@ jobs:
 
       - name: Build solx
         id: build-solx
-        uses: ./.github/actions/build-rust
+        uses: $/.github/actions/build-rust
         with:
           build-type: 'release'
           enable-coverage: 'true'

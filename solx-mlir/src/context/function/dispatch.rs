@@ -12,7 +12,7 @@ pub enum FunctionDispatch {
     /// The identifier an internal function pointer dispatches to; the dialect reserves zero for the
     /// null function pointer.
     Identifier(NonZeroU64),
-    /// The dialect kind of a constructor, fallback or receive function.
+    /// The dialect kind of a constructor, initializer, fallback or receive function.
     Kind(FunctionKind),
     /// A state-variable getter or a base constructor, reached by its symbol alone.
     Symbol,

@@ -32,7 +32,7 @@ runs:
   steps:
     - name: Install build target
       if: inputs.target != ''
-      uses: ./.github/actions/setup-rust
+      uses: $/.github/actions/setup-rust
       with:
         target: ${{ inputs.target }}
 
@@ -74,7 +74,7 @@ runs:
 
     - name: Install sanitizer components
       if: inputs.sanitizer != '' && runner.os != 'Windows'
-      uses: ./.github/actions/setup-rust
+      uses: $/.github/actions/setup-rust
       with:
         components: rust-src
 

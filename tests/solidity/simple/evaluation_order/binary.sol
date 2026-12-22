@@ -34,6 +34,14 @@
 //!     "name": "mulmod_zero_modulus",
 //!     "inputs": [ { "method": "mulmodZeroModulus", "calldata": [ "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "0" ] } ],
 //!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000001200000000000000000000000000000000000000000000000000000000" ], "exception": true }
+//! }, {
+//!     "name": "comparison_enum",
+//!     "inputs": [ { "method": "comparisonEnum", "calldata": [] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
+//! }, {
+//!     "name": "inequality_enum",
+//!     "inputs": [ { "method": "inequalityEnum", "calldata": [] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000002100000000000000000000000000000000000000000000000000000000" ], "exception": true }
 //! } ] }
 
 // SPDX-License-Identifier: MIT
@@ -41,6 +49,8 @@
 pragma solidity >=0.8.0;
 
 contract Test {
+    enum Choice { First, Second }
+
     uint256 sequence;
 
     function left() internal returns (uint256) {
@@ -106,5 +116,25 @@ contract Test {
 
     function mulmodZeroModulus(uint256 value, uint256 modulus) public pure returns (uint256) {
         return mulmod(1, value + 1, modulus);
+    }
+
+    function failChoice() internal pure returns (Choice) {
+        revert("fail");
+    }
+
+    function comparisonEnum() public pure returns (bool) {
+        Choice dirty;
+        assembly {
+            dirty := 2
+        }
+        return failChoice() == dirty;
+    }
+
+    function inequalityEnum() public pure returns (bool) {
+        Choice dirty;
+        assembly {
+            dirty := 2
+        }
+        return failChoice() < dirty;
     }
 }

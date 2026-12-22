@@ -102,7 +102,6 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
 
             if is_constructor {
                 let constructor = scope.segment.constructor();
-                constructor.current = Some(function.node_id());
                 constructor.bind_parameters(function, entry);
             }
 
@@ -142,7 +141,7 @@ impl<'source_unit, 'context> ContractScope<'source_unit, 'context> {
                     .unwrap_or_default();
 
                 if is_most_derived_constructor {
-                    scope.state_variable_initializers();
+                    scope.base_constructor_arguments();
                 }
                 if is_constructor {
                     scope.base_constructor_call();
@@ -253,6 +252,9 @@ impl<'context> SourceUnitScope<'context> {
     /// The name a constructor has in the source, its keyword, which a synthesized constructor
     /// takes too.
     pub const CONSTRUCTOR_KEYWORD: &'static str = "constructor";
+
+    /// The name of the function running the state variable initializers, which no source names.
+    pub const INITIALIZER_NAME: &'static str = "initializer";
 
     /// The function's symbol: its internal signature qualified by the node id, since internal
     /// signatures alone collide.

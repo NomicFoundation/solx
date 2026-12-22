@@ -1,0 +1,20 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "A": {
+      "content": "// SPDX-License-Identifier: Unlicensed\npragma solidity >=0.8.0;\ncontract Child {\n    uint256 public x;\n    constructor(uint256 v) { x = v; }\n}\ncontract Inspector {\n    function creation() external pure returns (bytes memory) {\n        return type(Child).creationCode;\n    }\n    function runtime() external pure returns (bytes memory) {\n        return type(Child).runtimeCode;\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "outputSelection": {
+      "*": {
+        "*": [
+          "evm.bytecode.object",
+          "evm.bytecode.cborAuxdata",
+          "evm.deployedBytecode.object",
+          "evm.deployedBytecode.cborAuxdata"
+        ]
+      }
+    }
+  }
+}

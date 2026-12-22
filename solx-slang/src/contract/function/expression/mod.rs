@@ -166,6 +166,22 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         }
     }
 
+    /// The types of the places `expression_places` resolves, without resolving them, a blank
+    /// element denoting none.
+    pub fn expression_types(&mut self, node: &Expression) -> Vec<Option<MlirType<'context>>> {
+        match node {
+            Expression::TupleExpression(inner) => inner
+                .items()
+                .iter()
+                .flat_map(|item| match item.expression() {
+                    Some(element) => self.expression_types(&element),
+                    None => vec![None],
+                })
+                .collect(),
+            _ => vec![Some(self.typing(node.get_type()))],
+        }
+    }
+
     /// Emits an expression for its side effects, discarding the values. `new C;` denotes a creation
     /// function rather than performing one, so it evaluates nothing, as does a builtin or a type,
     /// while an uncalled builtin or function member evaluates only its operand; a modifier's `_;`
@@ -286,7 +302,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// Evaluates both operands right-first for legacy compatibility, converts them to the binder's
-    /// common type, and returns them in source order.
+    /// common type as `cleaned` does, and returns them in source order.
     pub fn converted_operands(
         &mut self,
         slang_type: Option<Type>,
@@ -294,43 +310,66 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         right: &Expression,
     ) -> (Value<'context>, Value<'context>) {
         let result_type = self.typing(slang_type);
-        let right = self.converted(right, result_type);
-        let left = self.converted(left, result_type);
+        let right = self.cleaned(right, result_type);
+        let left = self.cleaned(left, result_type);
         (left, right)
     }
 
-    /// Lowers a multi-value expression to values converted to `targets`, a nested tuple flattening into
-    /// the same list as `tuple_values` and a string-literal element folding to its bytes-like constant
-    /// as `converted` does. A call or conditional converts each result it yields; a `None` target passes
-    /// its value through, for a blank destructuring slot.
-    pub fn converted_values(
+    /// Lowers a multi-value expression to its values at their own types, each paired with the
+    /// expression it comes from, a nested tuple flattening into the same list as `tuple_values`. A
+    /// string literal is left for `converted_evaluated` to emit at its conversion, so it is allocated
+    /// after the values converted before it, as legacy does.
+    pub fn evaluated_values(
         &mut self,
         node: &Expression,
-        targets: &[Option<MlirType<'context>>],
-    ) -> Vec<Value<'context>> {
+    ) -> Vec<(Expression, Option<Value<'context>>)> {
         match node {
             Expression::TupleExpression(tuple) => {
-                let mut values = Vec::with_capacity(targets.len());
+                let mut values = Vec::new();
                 for item in tuple.items().iter() {
                     let element = item.expression().expect("slang validates tuple elements");
-                    values.extend(self.converted_values(&element, &targets[values.len()..]));
+                    values.extend(self.evaluated_values(&element));
                 }
                 values
             }
             Expression::FunctionCallExpression(_) | Expression::ConditionalExpression(_) => self
                 .expression_values(node)
                 .into_iter()
-                .zip(targets)
-                .map(|(value, target)| match target {
-                    Some(target) => value.convert(*target, self),
-                    None => value,
-                })
+                .map(|value| (node.clone(), Some(value)))
                 .collect(),
-            _ => match targets[0] {
-                Some(target) => vec![self.converted(node, target)],
-                None => vec![self.expression(node)],
-            },
+            _ if let Expression::StringExpression(_) = node.unwrap_singleton_tuple() => {
+                vec![(node.clone(), None)]
+            }
+            _ => vec![(node.clone(), Some(self.expression(node)))],
         }
+    }
+
+    /// Converts a value from `evaluated_values` to `target_type`, emitting a string literal it left
+    /// as `converted` does.
+    pub fn converted_evaluated(
+        &mut self,
+        (expression, value): (Expression, Option<Value<'context>>),
+        target_type: MlirType<'context>,
+    ) -> Value<'context> {
+        match value {
+            Some(value) => value.convert(target_type, self),
+            None => self.converted(&expression, target_type),
+        }
+    }
+
+    /// Emits an expression converted to `target_type` as `converted` does, an enum range-checked
+    /// even at its own type, for the operands of a comparison, the elements of an array literal,
+    /// the receiver of an attached call and an indexed event argument.
+    pub fn cleaned(
+        &mut self,
+        expression: &Expression,
+        target_type: MlirType<'context>,
+    ) -> Value<'context> {
+        let value = self.converted(expression, target_type);
+        if target_type.is_enum() {
+            return value.enum_cast(target_type, self);
+        }
+        value
     }
 
     /// The definition a bare (`E`) or namespace-qualified (`Lib.E`) name resolves to.
