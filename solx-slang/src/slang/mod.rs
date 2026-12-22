@@ -11,7 +11,6 @@ use slang_solidity_v2::compilation::Configuration;
 use slang_solidity_v2::compilation::FileId;
 use slang_solidity_v2::diagnostics::DiagnosticExtensions;
 use slang_solidity_v2::diagnostics::DiagnosticSeverity;
-use slang_solidity_v2::utils::EvmTarget;
 use slang_solidity_v2::utils::LanguageVersion;
 use slang_solidity_v2::utils::infer_language_versions;
 
@@ -112,11 +111,14 @@ impl Slang {
             }
         };
         input_json.settings.solidity_version = Some(language_version.into());
-        let evm_version = Self::evm_version(
-            input_json.settings.evm_version,
-            language_version,
-            &mut output.errors,
-        );
+        let evm_version =
+            match EVMVersion::resolve(input_json.settings.evm_version, language_version) {
+                Ok(evm_version) => evm_version,
+                Err(error) => {
+                    output.errors.push(OutputError::new_error(error));
+                    return Ok(output);
+                }
+            };
 
         let run_analysis =
             profiler.start_pipeline_element(format!("{}_ParseAndBind", Self::NAME).as_str());
@@ -275,33 +277,6 @@ impl Slang {
                 semver::Version::from(LanguageVersion::LATEST),
             )
         })
-    }
-
-    /// Picks the EVM version to analyze at: the requested one, or solc's default for the language
-    /// version.
-    ///
-    /// A default older than Cancun falls back to Cancun with a warning pushed to `messages`.
-    fn evm_version(
-        requested: Option<EVMVersion>,
-        language_version: LanguageVersion,
-        messages: &mut Vec<OutputError>,
-    ) -> EVMVersion {
-        if let Some(requested) = requested {
-            return requested;
-        }
-        let default = language_version.default_evm_target();
-        if default < EvmTarget::Cancun {
-            // TODO: target the EVM versions older than Cancun that solc defaults to.
-            messages.push(OutputError::new_warning(format!(
-                "Solidity version {} defaults to EVM version {}, which the compiler does not support yet. Compiling for {}, the oldest EVM version the compiler supports.",
-                semver::Version::from(language_version),
-                default.to_string().to_lowercase(),
-                EVMVersion::Cancun,
-            )));
-            return EVMVersion::Cancun;
-        }
-        EVMVersion::try_from(default)
-            .expect("the compiler supports every EVM version from Cancun up")
     }
 
     /// Builds a Slang compilation unit from the given source files, parsing every source and

@@ -92,7 +92,7 @@ impl Mode {
     ///
     pub fn check_version(&self, versions: &semver::VersionReq) -> bool {
         match self {
-            Mode::Solidity(mode) => versions.matches(&mode.solc_version),
+            Mode::Solidity(mode) => versions.matches(mode.solidity_version()),
             Mode::Yul(mode) => mode
                 .solc_version
                 .as_ref()

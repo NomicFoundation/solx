@@ -169,6 +169,7 @@ dialect_ops! {
     Word::timestamp() -> word { TimeStampOperation.out(yul_word()) }
     Word::number() -> word { NumberOperation.out(yul_word()) }
     Word::prevrandao() -> word { PrevrandaoOperation.out(yul_word()) }
+    Word::difficulty() -> word { DifficultyOperation.out(yul_word()) }
     Word::blockhash(block: word) -> word { BlockHashOperation.block(block).out(yul_word()) }
     Word::blobhash(index: word) -> word { BlobHashOperation.idx(index).out(yul_word()) }
 

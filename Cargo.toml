@@ -60,7 +60,7 @@ alloy-primitives = "1.6"
 [workspace.dependencies.slang_solidity_v2]
 git = "https://github.com/NomicFoundation/slang.git"
 # TODO: pin to a release tag instead of a revision.
-rev = "a2f434b4296c173dca6a28c9d6f4f303619f297d"
+rev = "37aeeea727087ef1a36fd61c27d49a78ddbf5934"
 
 # MLIR
 [workspace.dependencies.melior]
@@ -70,7 +70,7 @@ rev = "b1054f2347fd5bd884f525939186507958e76dc8"
 # LLVM
 [workspace.dependencies.inkwell]
 git = "https://github.com/NomicFoundation/inkwell"
-rev = "59be29127a8bacf4790a882f21186b9c9d7672d4"
+rev = "3bb0854689f2daad79065205e0d52d19a9643ea8"
 default-features = false
 features = [
     "llvm21-1",

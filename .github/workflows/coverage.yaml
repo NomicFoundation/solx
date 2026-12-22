@@ -210,10 +210,8 @@ jobs:
             "${GITHUB_WORKSPACE}/solx-llvm/mlir/lib/CAPI/Dialect/Sol.cpp"
             "${GITHUB_WORKSPACE}/solx-llvm/mlir/lib/CAPI/Dialect/SolPasses.cpp"
             "${GITHUB_WORKSPACE}/solx-llvm/mlir/lib/CAPI/Dialect/Yul.cpp"
-            "${GITHUB_WORKSPACE}/solx-llvm/llvm/lib/Analysis/VMAliasAnalysis.cpp"
             "${GITHUB_WORKSPACE}/solx-llvm/llvm/lib/Support/KECCAK.cpp"
             "${GITHUB_WORKSPACE}/solx-llvm/llvm/lib/Transforms/Scalar/MergeIdenticalBB.cpp"
-            "${GITHUB_WORKSPACE}/solx-llvm/llvm/lib/Transforms/Scalar/SHA3ConstFolding.cpp"
           )
           # llvm-cov only warns about a missing source path.
           for path in "${FORK_PATHS[@]}"; do

@@ -63,7 +63,7 @@ MlirAttribute solxCreateFunctionKindAttr(MlirContext ctx, uint32_t kind) {
 }
 
 MlirAttribute solxCreateEvmVersionAttr(MlirContext ctx, uint32_t version) {
-    if (version < 11 || version > 13) abort();
+    if (!mlir::sol::symbolizeEvmVersion(version)) abort();
     auto *context = unwrap(ctx);
     auto attr = mlir::sol::EvmVersionAttr::get(
         context, static_cast<mlir::sol::EvmVersion>(version));

@@ -312,18 +312,18 @@ Compiler_MLIRToLLVMIR:Simple.sol:Simple_deployed: [..]us
 Binary:
 [..]
 Benchmarks:
-    Simple.sol:Simple:runtime/ParseBitcode/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple_deployed:runtime/InitVerify/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple_deployed:runtime/OptimizeVerify/M3B3/SpillArea(0): [..]us
+    Simple.sol:Simple:runtime/ParseBitcode/M3B3: [..]us
+    Simple.sol:Simple_deployed:runtime/InitVerify/M3B3: [..]us
+    Simple.sol:Simple_deployed:runtime/OptimizeVerify/M3B3: [..]us
     Simple.sol:Simple_deployed:runtime/EmitBytecode/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple:runtime/AssembleLink/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple:runtime/WorkerRoundtrip(0)/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple:deploy/ParseBitcode/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple:deploy/InitVerify/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple:deploy/OptimizeVerify/M3B3/SpillArea(0): [..]us
+    Simple.sol:Simple:runtime/AssembleLink/M3B3: [..]us
+    Simple.sol:Simple:runtime/WorkerRoundtrip/M3B3: [..]us
+    Simple.sol:Simple:deploy/ParseBitcode/M3B3: [..]us
+    Simple.sol:Simple:deploy/InitVerify/M3B3: [..]us
+    Simple.sol:Simple:deploy/OptimizeVerify/M3B3: [..]us
     Simple.sol:Simple:deploy/EmitBytecode/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple:deploy/AssembleLink/M3B3/SpillArea(0): [..]us
-    Simple.sol:Simple:deploy/WorkerRoundtrip(0)/M3B3/SpillArea(0): [..]us
+    Simple.sol:Simple:deploy/AssembleLink/M3B3: [..]us
+    Simple.sol:Simple:deploy/WorkerRoundtrip/M3B3: [..]us
 
 ```
 
@@ -649,11 +649,16 @@ Specifies the EVM version **Slang** will produce bytecode for. For instance, wit
 
 Only the following EVM versions are supported:
 
+- istanbul
+- berlin
+- london
+- paris
+- shanghai
 - cancun
 - prague
 - osaka
 
-The default is solc's default for the Solidity version, which is osaka for the latest one. A Solidity version older than 0.8.25 defaults to an EVM version **Slang** does not support yet, so it is compiled for cancun with a warning.
+The default is solc's default for the Solidity version: osaka for the latest one, and older defaults down to istanbul for 0.8.0. An EVM version newer than the newest one selectable with the chosen Solidity version is an error, following solc.
 
 Usage:
 
@@ -742,7 +747,7 @@ $ slang --llvm-ir 'Simple.ll' --bin
 
 ======= Simple.ll =======
 Binary:
-5b63000000488063000000115f395ff3fe34600b57600336116016575b5f5ffd5b5060016031565b5f3560e01c633df4ddf48114600f57635a8ac02d03600b5760025b60805260206080f3fea165736c616e6743000200000b
+5b63000000488063000000136000396000f3fe34600b57600336116016575b5f5ffd5b5060016031565b5f3560e01c633df4ddf48114600f57635a8ac02d03600b5760025b60805260206080f3fea165736c616e6743000200000b
 
 ```
 

@@ -17,7 +17,6 @@ use serde_json::value::RawValue;
 use crate::build::Build as EVMBuild;
 use crate::build::contract::Contract as EVMContractBuild;
 use crate::build::contract::object::assembled_object::AssembledObject;
-use crate::error::Error;
 use crate::process::job::Job as EVMProcessJob;
 use crate::process::output::Output as EVMProcessOutput;
 use crate::process::pool::Pool as EVMProcessPool;
@@ -41,9 +40,6 @@ pub struct Project {
 }
 
 impl Project {
-    /// The number of stack-too-deep retries allowed with the initial optimizer settings and, separately, with the size fallback.
-    const STACK_TOO_DEEP_RETRY_LIMIT: usize = 4;
-
     ///
     /// A shortcut constructor.
     ///
@@ -254,7 +250,6 @@ impl Project {
         self,
         messages: Arc<Mutex<Vec<solx_standard_json::OutputError>>>,
         output_selection: &solx_standard_json::InputSelection,
-        evm_version: Option<solx_utils::EVMVersion>,
         metadata_hash_type: solx_utils::MetadataHashType,
         append_cbor: bool,
         optimizer_settings: solx_codegen_evm::OptimizerSettings,
@@ -267,7 +262,6 @@ impl Project {
             ast_jsons,
         } = self;
         let pool = EVMProcessPool::new(EVMProcessSession::new(
-            evm_version,
             output_selection.clone(),
             llvm_options.clone(),
             output_config,
@@ -346,7 +340,7 @@ impl Project {
                     let metadata_bytes =
                         Self::cbor_metadata(metadata.as_deref(), metadata_hash_type, append_cbor);
 
-                    let mut job = EVMProcessJob::new(
+                    let job = EVMProcessJob::new(
                         contract_name.clone(),
                         runtime_code_ir,
                         solx_utils::CodeSegment::Runtime,
@@ -356,7 +350,7 @@ impl Project {
                         None,
                     );
 
-                    let result = Self::run_multi_pass_pipeline(&pool, &mut job);
+                    let result = Self::run_pipeline(&pool, &job);
                     (result, metadata)
                 };
 
@@ -376,7 +370,7 @@ impl Project {
                         ))
                     });
                 let deploy_object_result: crate::Result<EVMProcessOutput> = {
-                    let mut job = EVMProcessJob::new(
+                    let job = EVMProcessJob::new(
                         contract_name.clone(),
                         deploy_code_ir,
                         solx_utils::CodeSegment::Deploy,
@@ -386,7 +380,7 @@ impl Project {
                         runtime_assembled_object,
                     );
 
-                    Self::run_multi_pass_pipeline(&pool, &mut job)
+                    Self::run_pipeline(&pool, &job)
                 };
 
                 let build = EVMContractBuild::new(
@@ -444,53 +438,18 @@ impl Project {
     }
 
     ///
-    /// Runs the multi-pass compilation pipeline.
+    /// Compiles a translation unit on a worker and records the roundtrip.
     ///
-    /// Stack-too-deep errors are retried with the reported spill area size, up to
-    /// `STACK_TOO_DEEP_RETRY_LIMIT` times with the initial optimizer settings and as many
-    /// times again after switching to the size fallback to overcome the EVM bytecode size limit.
-    ///
-    fn run_multi_pass_pipeline(
-        pool: &EVMProcessPool,
-        job: &mut EVMProcessJob,
-    ) -> crate::Result<EVMProcessOutput> {
+    fn run_pipeline(pool: &EVMProcessPool, job: &EVMProcessJob) -> crate::Result<EVMProcessOutput> {
         let mut profiler = solx_utils::Profiler::default();
-        let mut stack_too_deep_retries = 0;
-        let mut attempt = 0;
-        let mut result = loop {
-            let run_roundtrip = profiler.start_evm_translation_unit(
-                job.contract_name.full_path.as_str(),
-                job.code_segment,
-                format!("WorkerRoundtrip({attempt})").as_str(),
-                job.optimizer_settings.to_string().as_str(),
-                job.optimizer_settings.spill_area_size(),
-            );
-            let attempt_result = pool.execute(job);
-            run_roundtrip.borrow_mut().finish();
-            attempt += 1;
-
-            match attempt_result {
-                Err(Error::StackTooDeep(stack_too_deep)) => {
-                    if stack_too_deep.is_size_fallback
-                        && !job.optimizer_settings.is_fallback_to_size_active()
-                    {
-                        job.optimizer_settings.switch_to_size_fallback();
-                        stack_too_deep_retries = 0;
-                    } else if stack_too_deep_retries == Self::STACK_TOO_DEEP_RETRY_LIMIT {
-                        break Err(solx_standard_json::OutputError::new_error_contract(
-                            Some(job.contract_name.path.as_str()),
-                            stack_too_deep,
-                        )
-                        .into());
-                    } else {
-                        stack_too_deep_retries += 1;
-                    }
-                    job.optimizer_settings
-                        .set_spill_area_size(stack_too_deep.spill_area_size);
-                }
-                result => break result,
-            }
-        };
+        let run_roundtrip = profiler.start_evm_translation_unit(
+            job.contract_name.full_path.as_str(),
+            job.code_segment,
+            "WorkerRoundtrip",
+            job.optimizer_settings.to_string().as_str(),
+        );
+        let mut result = pool.execute(job);
+        run_roundtrip.borrow_mut().finish();
         if let Ok(output) = result.as_mut() {
             output.object.benchmarks.extend(profiler.to_vec());
         }

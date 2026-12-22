@@ -64,6 +64,23 @@ fn too_much_storage(flag: &str) -> anyhow::Result<()> {
 }
 
 #[test]
+fn rejects_a_layout_past_the_end_of_storage() -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let args = &[
+        crate::common::contract!("solidity/StorageBoundary.sol"),
+        "--bin",
+    ];
+
+    let result = crate::cli::execute_solx(args)?;
+    result.failure().stderr(predicate::str::contains(
+        "Contract extends past the end of storage from this base slot.",
+    ));
+
+    Ok(())
+}
+
+#[test]
 fn default() -> anyhow::Result<()> {
     crate::common::setup()?;
 

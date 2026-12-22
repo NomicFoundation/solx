@@ -102,11 +102,10 @@ Optimizer modes follow the behavior described in [Optimizer and Assembly Semanti
     },
 
     // Optional: Version of EVM Slang will produce bytecode for.
-    // Supported EVM versions: "cancun", "prague", "osaka".
+    // Supported EVM versions: "istanbul", "berlin", "london", "paris", "shanghai", "cancun", "prague", "osaka".
     // For instance, with version "osaka", Slang will be producing `clz` instructions, whereas for older EVM versions it will not.
-    // The oldest supported EVM version is "cancun".
-    // Default: solc's default for "solidityVersion", which is "osaka" for the latest one.
-    // A Solidity version older than "0.8.25" defaults to an EVM version Slang does not support yet, so it is compiled for "cancun" with a warning.
+    // A version newer than the newest one selectable with "solidityVersion" is an error, following solc.
+    // Default: solc's default for "solidityVersion": "osaka" for the latest one, and older defaults down to "istanbul" for "0.8.0".
     "evmVersion": "osaka",
     // Optional, Slang-only: Solidity version the sources are compiled as.
     // Slang accepts the syntax and built-ins available in that version, and every `pragma solidity` must allow it.

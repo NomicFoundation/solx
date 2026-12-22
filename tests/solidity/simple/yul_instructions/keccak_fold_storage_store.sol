@@ -1,4 +1,4 @@
-//! { "cases": [ {
+//! { "evm_version": ">=cancun", "cases": [ {
 //!     "name": "default",
 //!     "inputs": [
 //!         {
