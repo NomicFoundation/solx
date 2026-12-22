@@ -67,7 +67,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         ) -> Value<'context>,
     ) -> Value<'context> {
         let word = MlirType::word(self.melior);
-        let modulus = self.converted(&arguments[2], word).divisor(self);
+        let modulus = self.converted(&arguments[2], word).divisor_check(self);
         let right = self.converted(&arguments[1], word);
         let left = self.converted(&arguments[0], word);
         operator(left, right, modulus, self)

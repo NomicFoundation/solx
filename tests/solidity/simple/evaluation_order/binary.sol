@@ -30,6 +30,10 @@
 //!     "name": "addmod_zero_modulus",
 //!     "inputs": [ { "method": "addmodZeroModulus", "calldata": [ "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "0" ] } ],
 //!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000001200000000000000000000000000000000000000000000000000000000" ], "exception": true }
+//! }, {
+//!     "name": "mulmod_zero_modulus",
+//!     "inputs": [ { "method": "mulmodZeroModulus", "calldata": [ "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "0" ] } ],
+//!     "expected": { "return_data": [ "0x4e487b7100000000000000000000000000000000000000000000000000000000", "0x0000001200000000000000000000000000000000000000000000000000000000" ], "exception": true }
 //! } ] }
 
 // SPDX-License-Identifier: MIT
@@ -98,5 +102,9 @@ contract Test {
 
     function addmodZeroModulus(uint256 value, uint256 modulus) public pure returns (uint256) {
         return addmod(value + 1, 1, modulus);
+    }
+
+    function mulmodZeroModulus(uint256 value, uint256 modulus) public pure returns (uint256) {
+        return mulmod(1, value + 1, modulus);
     }
 }

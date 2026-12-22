@@ -2,7 +2,7 @@
 
 // CHECK: sol.func @{{.*addmod.*}}
 // CHECK:   %[[ADDMOD_MODULUS:.*]] = sol.call @{{.*modulus.*}}
-// CHECK:   %[[ADDMOD_DIVISOR:.*]] = sol.divisor %[[ADDMOD_MODULUS]] : ui256
+// CHECK:   %[[ADDMOD_DIVISOR:.*]] = sol.divisor_check %[[ADDMOD_MODULUS]] : ui256
 // CHECK:   %[[ADDMOD_RIGHT:.*]] = sol.call @{{.*right.*}}
 // CHECK:   %[[ADDMOD_LEFT:.*]] = sol.call @{{.*left.*}}
 // CHECK:   sol.addmod %[[ADDMOD_LEFT]], %[[ADDMOD_RIGHT]], %[[ADDMOD_DIVISOR]] : ui256
@@ -29,7 +29,7 @@
 
 // CHECK: sol.func @{{.*mulmod.*}}
 // CHECK:   %[[MULMOD_MODULUS:.*]] = sol.call @{{.*modulus.*}}
-// CHECK:   %[[MULMOD_DIVISOR:.*]] = sol.divisor %[[MULMOD_MODULUS]] : ui256
+// CHECK:   %[[MULMOD_DIVISOR:.*]] = sol.divisor_check %[[MULMOD_MODULUS]] : ui256
 // CHECK:   %[[MULMOD_RIGHT:.*]] = sol.call @{{.*right.*}}
 // CHECK:   %[[MULMOD_LEFT:.*]] = sol.call @{{.*left.*}}
 // CHECK:   sol.mulmod %[[MULMOD_LEFT]], %[[MULMOD_RIGHT]], %[[MULMOD_DIVISOR]] : ui256
