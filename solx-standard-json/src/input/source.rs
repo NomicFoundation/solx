@@ -3,7 +3,6 @@
 //!
 
 use std::path::Path;
-use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use solx_utils::IPFSHash;
@@ -71,36 +70,34 @@ impl Source {
     }
 
     ///
-    /// Tries to resolve the source code.
+    /// Tries URLs in order until the first regular file and returns messages for preceding failures
+    /// and any error reading that file. If no URL names a regular file, reports every failure.
     ///
-    /// At the moment only one URL pointing to the file system is supported.
-    ///
-    pub fn try_resolve(&mut self) -> anyhow::Result<()> {
+    pub fn try_resolve(&mut self) -> anyhow::Result<Vec<String>> {
         match (self.content.as_ref(), self.urls.as_ref()) {
-            (Some(_), None) => Ok(()),
+            (Some(_), None) => Ok(Vec::new()),
             (None, Some(urls)) => {
-                let mut errors = Vec::with_capacity(urls.len());
+                let working_directory = std::env::current_dir()?;
+                let mut failures = Vec::with_capacity(urls.len());
                 for url in urls.iter() {
-                    let url_path = PathBuf::from(url);
-                    match Source::try_from_path(url_path.as_path()) {
-                        Ok(resolved) => {
-                            *self = resolved;
+                    let url_path = working_directory.join(url);
+                    let reason = match url_path.metadata() {
+                        Ok(metadata) if metadata.is_file() => {
+                            match std::fs::read_to_string(&url_path) {
+                                Ok(content) => *self = Source::new(content),
+                                Err(error) => {
+                                    failures
+                                        .push(format!("Cannot import url (\"{url}\"): {error}"));
+                                }
+                            }
                             break;
                         }
-                        Err(error) => errors.push(error),
-                    }
+                        Ok(_) => "Not a valid file.",
+                        Err(_) => "File not found. Searched the following locations: \"\".",
+                    };
+                    failures.push(format!("Cannot import url (\"{url}\"): {reason}"));
                 }
-                if !errors.is_empty() {
-                    anyhow::bail!(
-                        "{}",
-                        errors
-                            .into_iter()
-                            .map(|error| error.to_string())
-                            .collect::<Vec<String>>()
-                            .join("\n")
-                    );
-                }
-                Ok(())
+                Ok(failures)
             }
             (Some(_), Some(_)) => anyhow::bail!("Both `content` and `urls` cannot be set."),
             (None, None) => anyhow::bail!("Either `content` or `urls` must be set."),

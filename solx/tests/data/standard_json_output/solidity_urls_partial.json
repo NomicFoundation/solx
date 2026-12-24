@@ -1,0 +1,42 @@
+{
+  "contracts": {
+    "tests/data/contracts/solidity/PragmaCaret.sol": {
+      "PragmaCaret": {
+        "abi": [
+          {
+            "inputs": [],
+            "name": "get",
+            "outputs": [
+              {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
+              }
+            ],
+            "stateMutability": "pure",
+            "type": "function"
+          }
+        ],
+        "evm": {
+          "bytecode": {
+            "object": "34156008575f5ffd5b630000003180630000001b6080396080f3fe60043610602c5734602c5763ffffffff60e01b5f3516631b53398f60e21b03602c57600160805260206080f35b5f5ffdfe"
+          }
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "component": "general",
+      "formattedMessage": "Cannot import url (\"tests/data/contracts/solidity/missing-source-one.sol\"): File not found. Searched the following locations: \"\".",
+      "message": "Cannot import url (\"tests/data/contracts/solidity/missing-source-one.sol\"): File not found. Searched the following locations: \"\".",
+      "severity": "error",
+      "type": "IOError"
+    }
+  ],
+  "sources": {
+    "tests/data/contracts/solidity/PragmaCaret.sol": {
+      "id": 0
+    }
+  }
+}

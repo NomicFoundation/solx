@@ -1,0 +1,22 @@
+{
+  "language": "LLVM IR",
+  "sources": {
+    "Missing.ll": {
+      "urls": ["tests/data/contracts/llvm_ir/Missing.ll"]
+    },
+    "Test.ll": {
+      "urls": ["tests/data/contracts/llvm_ir/Test.ll"]
+    }
+  },
+  "settings": {
+    "evmVersion": "cancun",
+    "metadata": {
+      "appendCBOR": false
+    },
+    "outputSelection": {
+      "*": {
+        "*": ["evm.bytecode.object"]
+      }
+    }
+  }
+}

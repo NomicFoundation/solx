@@ -1,0 +1,10 @@
+{
+  "language": "LLVM IR",
+  "sources": {
+    "Invalid.ll": {},
+    "Test.ll": {
+      "urls": ["tests/data/contracts/llvm_ir/Test.ll"]
+    }
+  },
+  "settings": {}
+}
