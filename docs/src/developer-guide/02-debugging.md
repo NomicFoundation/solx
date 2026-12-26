@@ -84,10 +84,6 @@ The optimization level can also be set with the `SLANG_OPTIMIZATION` environment
 
 The `--optimization-size-fallback` flag (or `SLANG_OPTIMIZATION_SIZE_FALLBACK` env var) recompiles with `-Oz` when bytecode exceeds the 24,576-byte EVM contract size limit (EIP-170). When triggered, output files include a `.size_fallback` suffix.
 
-## Spill Area Suffix
-
-When the compiler uses a memory spill region to mitigate stack-too-deep errors, output files include an `.o{offset}s{size}` suffix indicating the spill area parameters. For example: `MyContract.o256s1024.optimized.ll`.
-
 ## Typical Debugging Workflow
 
 1. **Reproduce** the issue with a minimal Solidity file.

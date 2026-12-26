@@ -5,18 +5,12 @@
 pub mod build;
 pub mod context;
 
-use std::sync::atomic::AtomicBool;
-
 ///
 /// Initializes the EVM target machine.
 ///
 pub fn initialize_target() {
     inkwell::targets::Target::initialize_evm(&inkwell::targets::InitializationConfig::default());
 }
-
-/// Whether the size fallback is activated during the compilation.
-/// Only set once, as we're only compiling one traslation unit in a process.
-pub static IS_SIZE_FALLBACK: AtomicBool = AtomicBool::new(false);
 
 ///
 /// Returns minimal deploy code patched with specified identifiers.

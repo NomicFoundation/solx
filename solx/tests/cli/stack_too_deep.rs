@@ -62,6 +62,24 @@ fn stack_too_deep_llvm_suppressed() -> anyhow::Result<()> {
     Ok(())
 }
 
+#[test]
+fn stack_too_deep_memory_unsafe_assembly() -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let args = &[
+        crate::common::contract!("solidity/StackTooDeepSpillUnsafe.sol"),
+        "--bin",
+    ];
+
+    let result = crate::cli::execute_solx(args)?;
+
+    result.failure().stderr(predicate::str::contains(
+        "This contract cannot be compiled due to a combination of a memory-unsafe assembly block and a stack-too-deep error.",
+    ));
+
+    Ok(())
+}
+
 // Recursive functions cannot use the memory spill, so their stack-too-deep is
 // unrecoverable: the worker relays the LLVM fatal error, and the failure must name
 // the contract instead of dropping it from the output.
@@ -198,9 +216,8 @@ fn recursive_stack_too_deep_pair_tax() -> anyhow::Result<()> {
     Ok(())
 }
 
-// The reported spill area is underestimated under the pinned LLVM backend, so the
-// fixture compiles only through stack-too-deep retries in both the initial settings
-// and the size fallback.
+// The fixture needs a spill area both in the initial settings and in the size
+// fallback, and runtime code over the size limit to fall back at all.
 #[test]
 fn stack_too_deep_size_fallback() -> anyhow::Result<()> {
     crate::common::setup()?;
@@ -215,7 +232,14 @@ fn stack_too_deep_size_fallback() -> anyhow::Result<()> {
         .success()
         .stdout(predicate::str::contains("bytecode"))
         .stdout(predicate::str::contains("object"))
-        .stdout(predicate::str::contains("Stack-too-deep error").not());
+        .stdout(predicate::str::contains("Stackification failed").not())
+        .stdout(predicate::str::contains("stack too deep").not())
+        .stdout(predicate::str::is_match(
+            r":runtime/EmitBytecode/M3B3/SpillArea\([1-9]\d*\)",
+        )?)
+        .stdout(predicate::str::is_match(
+            r":runtime/EmitBytecode/MzB3/SpillArea\([1-9]\d*\)",
+        )?);
 
     Ok(())
 }

@@ -2,11 +2,15 @@
 //! The LLVM module build context.
 //!
 
+mod diagnostics;
+
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use solx_utils::Profiler;
 
+use self::diagnostics::Diagnostics;
 use crate::attribute::Attribute;
 use crate::codegen::build::Build as EVMBuild;
 use crate::debug_config::OutputConfig;
@@ -34,11 +38,12 @@ pub struct Context<'ctx> {
     output_config: Option<OutputConfig>,
     /// Whether to capture LLVM IR for output.
     capture_llvm_ir: bool,
+    /// The spill area LLVM reports to the handler of the inner context, boxed so that the
+    /// handler's pointer stays valid when the context moves.
+    diagnostics: Box<RefCell<Diagnostics>>,
 }
 
 impl<'ctx> Context<'ctx> {
-    /// The module flag holding the size of the spill region.
-    const STACK_REGION_SIZE_FLAG: &'static str = "evm-stack-region-size";
     /// The named metadata holding each immutable's identifier followed by its offsets in the runtime
     /// code.
     const IMMUTABLES_METADATA: &'static str = "evm.immutables";
@@ -54,6 +59,11 @@ impl<'ctx> Context<'ctx> {
         optimizer: Optimizer,
         output_config: Option<OutputConfig>,
     ) -> Self {
+        let diagnostics = Box::<RefCell<Diagnostics>>::default();
+        llvm.set_evm_spill_area_handler(
+            Diagnostics::record,
+            std::ptr::from_ref(diagnostics.as_ref()).cast_mut().cast(),
+        );
         Self {
             llvm,
             optimizer,
@@ -62,6 +72,7 @@ impl<'ctx> Context<'ctx> {
             code_segment,
             output_config,
             capture_llvm_ir: false,
+            diagnostics,
         }
     }
 
@@ -78,26 +89,13 @@ impl<'ctx> Context<'ctx> {
     ) -> anyhow::Result<EVMBuild> {
         let contract_path = self.module.get_name().to_str().expect("Always valid");
         let optimizer_mode = self.optimizer.settings().to_string();
-        let spill_area_size = self.optimizer.settings().spill_area_size();
 
         let run_init_verify = profiler.start_evm_translation_unit(
             contract_path,
             self.code_segment,
             "InitVerify",
             optimizer_mode.as_str(),
-            spill_area_size,
         );
-        if let Some(spill_area_size) = spill_area_size {
-            if self.module.get_flag(Self::STACK_REGION_SIZE_FLAG).is_none() {
-                anyhow::bail!(solx_utils::ERROR_UNSAFE_MEMORY_ASM_STACK_TOO_DEEP);
-            }
-            let stack_region_size = self.llvm.i64_type().const_int(spill_area_size, false);
-            self.module.set_basic_value_flag(
-                Self::STACK_REGION_SIZE_FLAG,
-                inkwell::module::FlagBehavior::Error,
-                stack_region_size,
-            );
-        }
         let target_machine =
             TargetMachine::new(self.optimizer.settings(), self.llvm_options.as_slice())?;
         target_machine.set_target_data(&self.module);
@@ -108,7 +106,6 @@ impl<'ctx> Context<'ctx> {
                 contract_path,
                 &self.module,
                 is_size_fallback,
-                spill_area_size,
             )?;
         }
         // Capture unoptimized LLVM IR for output if requested and not writing to files
@@ -134,18 +131,12 @@ impl<'ctx> Context<'ctx> {
             self.code_segment,
             "OptimizeVerify",
             optimizer_mode.as_str(),
-            spill_area_size,
         );
         self.optimizer
             .run(&target_machine, &self.module)
             .map_err(|error| anyhow::anyhow!("{} code optimizing: {error}", self.code_segment))?;
         if let Some(output_config) = self.output_config.as_ref() {
-            output_config.dump_llvm_ir_optimized(
-                contract_path,
-                &self.module,
-                is_size_fallback,
-                spill_area_size,
-            )?;
+            output_config.dump_llvm_ir_optimized(contract_path, &self.module, is_size_fallback)?;
         }
         // Capture optimized LLVM IR for output if requested and not writing to files
         let captured_llvm_ir = if self.capture_llvm_ir && self.output_config.is_none() {
@@ -172,7 +163,6 @@ impl<'ctx> Context<'ctx> {
                 self.code_segment,
                 "EmitLLVMAssembly",
                 optimizer_mode.as_str(),
-                spill_area_size,
             );
             let module_assembly_emitter = self.module.clone();
             let assembly_buffer = target_machine
@@ -187,10 +177,14 @@ impl<'ctx> Context<'ctx> {
                     contract_path,
                     assembly_text.as_ref(),
                     is_size_fallback,
-                    spill_area_size,
                 )?;
             }
             run_emit_llvm_assembly.borrow_mut().finish();
+
+            // Emitting the code laid out the spill area, and memory-unsafe assembly
+            // that leaves no memory for it fails the build here.
+            let spill_area_size = self.take_spill_area_size()?;
+            run_emit_llvm_assembly.borrow_mut().spill_area_size = Some(spill_area_size);
             Some(assembly_buffer)
         } else {
             None
@@ -216,7 +210,6 @@ impl<'ctx> Context<'ctx> {
             self.code_segment,
             "EmitBytecode",
             optimizer_mode.as_str(),
-            spill_area_size,
         );
         let (bytecode_buffer, debug_info_buffer) = if output_debug_info {
             target_machine
@@ -235,6 +228,11 @@ impl<'ctx> Context<'ctx> {
         .map_err(|error| anyhow::anyhow!("{} bytecode emitting: {error}", self.code_segment))?;
         run_emit_bytecode.borrow_mut().finish();
 
+        // Emitting the code laid out the spill area, and memory-unsafe assembly
+        // that leaves no memory for it fails the build here.
+        let spill_area_size = self.take_spill_area_size()?;
+        run_emit_bytecode.borrow_mut().spill_area_size = Some(spill_area_size);
+
         let immutables = match self.code_segment {
             solx_utils::CodeSegment::Deploy => None,
             solx_utils::CodeSegment::Runtime => Some(bytecode_buffer.get_immutables_evm()),
@@ -244,7 +242,6 @@ impl<'ctx> Context<'ctx> {
         let bytecode_size = bytecode_buffer.as_slice().len();
         if bytecode_size > self.code_segment.size_limit() {
             if needs_size_fallback {
-                crate::codegen::IS_SIZE_FALLBACK.store(true, std::sync::atomic::Ordering::Relaxed);
                 let mut size_fallback_settings = OptimizerSettings::size();
                 size_fallback_settings.metadata_size = self.optimizer.settings().metadata_size;
                 self.optimizer = Optimizer::new(size_fallback_settings);
@@ -329,5 +326,27 @@ impl<'ctx> Context<'ctx> {
                 self.llvm.create_enum_attribute(attribute as u32, 0),
             );
         }
+    }
+
+    ///
+    /// Takes the spill area size the code generation reported since the last call, failing if
+    /// memory-unsafe assembly leaves no memory for it. The backend reports only a spill area that
+    /// is not empty.
+    ///
+    fn take_spill_area_size(&self) -> anyhow::Result<u64> {
+        let diagnostics = self.diagnostics.take();
+        if diagnostics.is_memory_unsafe {
+            anyhow::bail!(solx_utils::ERROR_UNSAFE_MEMORY_ASM_STACK_TOO_DEEP);
+        }
+        Ok(diagnostics.spill_area_size.unwrap_or_default())
+    }
+}
+
+impl Drop for Context<'_> {
+    fn drop(&mut self) {
+        // The inner context outlives this one, so its handler must stop pointing at
+        // `diagnostics`.
+        self.llvm
+            .set_evm_spill_area_handler(Diagnostics::record, std::ptr::null_mut());
     }
 }

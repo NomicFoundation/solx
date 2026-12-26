@@ -59,10 +59,29 @@ fn records_every_pipeline_stage() -> anyhow::Result<()> {
         .stdout(predicate::str::contains("/AssembleLink/").count(2))
         .stdout(predicate::str::contains(":deploy/ParseBitcode/").count(1))
         .stdout(predicate::str::contains(":runtime/ParseBitcode/").count(1))
-        .stdout(predicate::str::contains(":deploy/WorkerRoundtrip(0)/").count(1))
-        .stdout(predicate::str::contains(":runtime/WorkerRoundtrip(0)/").count(1))
+        .stdout(predicate::str::contains(":deploy/WorkerRoundtrip/").count(1))
+        .stdout(predicate::str::contains(":runtime/WorkerRoundtrip/").count(1))
         .stdout(predicate::str::contains("us\n"))
         .stdout(predicate::str::contains("ms").not());
+
+    Ok(())
+}
+
+#[test]
+fn records_spill_area() -> anyhow::Result<()> {
+    crate::common::setup()?;
+
+    let args = &[
+        crate::common::contract!("solidity/StackTooDeepSpill.sol"),
+        "--benchmarks",
+        "--bin",
+    ];
+
+    let result = crate::cli::execute_solx(args)?;
+
+    result.success().stdout(predicate::str::is_match(
+        r":runtime/EmitBytecode/\w+/SpillArea\([1-9]\d*\): ",
+    )?);
 
     Ok(())
 }
