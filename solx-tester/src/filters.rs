@@ -91,9 +91,39 @@ impl<'a> Filters<'a> {
         }
 
         if let Some(group) = group {
-            !self.group_filters.contains(group)
+            self.group_filters.contains(group)
         } else {
             false
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+
+    use super::Filters;
+
+    #[test]
+    fn includes_only_requested_groups() {
+        let filters = Filters::new(
+            HashSet::new(),
+            false,
+            None,
+            vec!["Real life".to_owned(), "Precompiles".to_owned()],
+        );
+
+        assert!(filters.check_group(&Some("Real life".to_owned())));
+        assert!(filters.check_group(&Some("Precompiles".to_owned())));
+        assert!(!filters.check_group(&Some("Other".to_owned())));
+        assert!(!filters.check_group(&None));
+    }
+
+    #[test]
+    fn accepts_all_tests_without_a_group_filter() {
+        let filters = Filters::new(HashSet::new(), false, None, Vec::new());
+
+        assert!(filters.check_group(&Some("Real life".to_owned())));
+        assert!(filters.check_group(&None));
     }
 }
