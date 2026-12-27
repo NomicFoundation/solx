@@ -23,6 +23,9 @@
 
 // CHECK: sol.func @{{.*}}interval{{.*}}(%arg0: ui256) -> (ui256, ui256)
 // CHECK:   sol.store %arg0, %[[Z:.*]] : ui256, !sol.ptr<ui256, Stack>
+// CHECK:   sol.store %{{.*}}, %[[FIRST:.*]] : ui256, !sol.ptr<ui256, Stack>
+// CHECK:   sol.store %{{.*}}, %[[SECOND:.*]] : ui256, !sol.ptr<ui256, Stack>
+// CHECK:   sol.return_vars(%[[FIRST]], %[[SECOND]] : !sol.ptr<ui256, Stack>, !sol.ptr<ui256, Stack>)
 // CHECK:   sol.modifier_invocation @[[BOUNDED]] {
 // CHECK:     %[[OPERAND:.*]] = sol.load %[[Z]]
 // CHECK:     %[[SUM:.*]] = sol.cadd %[[OPERAND]]
@@ -36,6 +39,10 @@
 // CHECK: sol.func @{{.*}}other{{.*}}(%arg0: ui256) -> ui256
 // CHECK:   sol.modifier_invocation @[[BOUNDED]] {
 // CHECK-NOT: sol.modifier @[[BOUNDED]](
+
+// CHECK: sol.func @{{.*}}reset{{.*}}()
+// CHECK-NEXT: sol.return_vars{{$}}
+// CHECK-NEXT: sol.modifier_invocation @[[TWICE]] {
 // CHECK: } {kind = #Contract, runtime}
 
 contract C {
@@ -62,4 +69,6 @@ contract C {
     function interval(uint256 z) public bounded(z + 1) doubled returns (uint256, uint256) {}
 
     function other(uint256 y) public bounded(y) returns (uint256) {}
+
+    function reset() public twice {}
 }

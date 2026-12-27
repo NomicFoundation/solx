@@ -346,6 +346,9 @@ dialect_ops! {
     Block::modifier_invocation(self, callee: function) {
         ModifierInvocationOperation.callee(symbol_attr(&callee.mlir_name)); args_region
     }
+    Block::return_variables(self, pointers: places) {
+        ReturnVarsOperation.vars(many(pointers))
+    }
     Block::placeholder(self) {
         PlaceholderOperation
     }
