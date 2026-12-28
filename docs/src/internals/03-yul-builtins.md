@@ -78,6 +78,8 @@ Memory builtins are subject to LLVM memory optimizations. Operations that do not
 | `tload` | Address space 6 load | Load from transient storage (EIP-1153) |
 | `tstore` | Address space 6 store | Store to transient storage (EIP-1153) |
 
+An `sstore` or `tstore` writing back the value just loaded from its slot may be removed with the halt it would perform in a static call. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
+
 ## Immutables
 
 | Builtin | Lowering | Notes |
@@ -94,6 +96,8 @@ Memory builtins are subject to LLVM memory optimizations. Operations that do not
 | `calldatacopy` | memcpy from address space 2 to 1 | Copy calldata to memory |
 | `returndatasize` | Intrinsic `llvm.evm.returndatasize` | Size of return data |
 | `returndatacopy` | memcpy from address space 3 to 1 | Copy return data to memory |
+
+A `returndatacopy` whose bytes are never read may be removed with its out-of-bounds revert. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
 
 ## Code Operations
 
