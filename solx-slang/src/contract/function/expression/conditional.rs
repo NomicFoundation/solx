@@ -3,30 +3,21 @@
 //!
 
 use slang_solidity_v2::ast::ConditionalExpression;
-use slang_solidity_v2::ast::Type as SlangType;
 
 use solx_mlir::Place;
-use solx_mlir::Type;
 use solx_mlir::Value;
 
 use crate::scope::function::FunctionScope;
 
 impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, 'context> {
     /// The ternary conditional operator, lowered to a branch on the condition so only the selected
-    /// arm runs. Each arm stores its element values into per-element stack slots, one for a scalar
-    /// result and one per element for a tuple, loaded after the merge.
+    /// arm runs.
     pub fn conditional_values(&mut self, node: &ConditionalExpression) -> Vec<Value<'context>> {
-        let element_types: Vec<Type<'context>> = match node
-            .get_type()
-            .expect("slang types every conditional expression")
-        {
-            SlangType::Tuple(tuple_type) => tuple_type
-                .types()
-                .iter()
-                .map(|element_type| self.typing(Some(element_type.clone())))
-                .collect(),
-            scalar => vec![self.typing(Some(scalar))],
-        };
+        let element_types = self.resolve_flattened(
+            &node
+                .get_type()
+                .expect("slang types every conditional expression"),
+        );
         let condition = self.expression(&node.operand()).is_nonzero(self);
         let places: Vec<Place<'context>> = element_types
             .iter()

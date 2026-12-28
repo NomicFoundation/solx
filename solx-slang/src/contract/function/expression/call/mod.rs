@@ -962,14 +962,7 @@ impl Call {
                             scope,
                         )
                     };
-                let result_types: Vec<MlirType<'context>> = match return_slang_type {
-                    Type::Tuple(tuple_type) => tuple_type
-                        .types()
-                        .iter()
-                        .map(|element_type| scope.resolve_type(element_type, None))
-                        .collect(),
-                    other => vec![scope.resolve_type(&other, None)],
-                };
+                let result_types = scope.resolve_flattened(&return_slang_type);
                 Value::decode(payload, &result_types, scope)
             }
             Some(BuiltIn::ArrayPop) => {

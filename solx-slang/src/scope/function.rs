@@ -142,8 +142,8 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// Branches `condition` into one `result_type` pointer and loads the merge. The pointer is first
     /// stored with whatever `initializer` yields, then each arm that yields a value stores it,
     /// converted to `result_type`, while an arm that yields none leaves the initializing value in
-    /// place. The shared lowering of `?:` (no initializer, both arms store) and the short-circuit
-    /// `&&` / `||` (initialized, the short-circuiting arm empty).
+    /// place. The lowering of the short-circuit `&&` / `||` (initialized, the short-circuiting arm
+    /// empty).
     pub fn branch_value(
         &mut self,
         condition: Value<'context>,
@@ -177,6 +177,11 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         inherited_location: Option<solx_utils::DataLocation>,
     ) -> MlirType<'context> {
         self.contract.source_unit.resolve(node, inherited_location)
+    }
+
+    /// The types of the values a Slang semantic type holds, resolved through the source unit scope.
+    pub fn resolve_flattened(&mut self, node: &Type) -> Vec<MlirType<'context>> {
+        self.contract.source_unit.resolve_flattened(node)
     }
 
     /// The binder's typing of a node, resolved through the source unit scope.
