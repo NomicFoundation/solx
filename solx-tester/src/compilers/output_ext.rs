@@ -56,10 +56,12 @@ pub fn get_last_contract(
 ) -> anyhow::Result<String> {
     match language {
         InputLanguage::Solidity => {
-            let output_sources = if output.sources.is_empty() {
+            let Some(output_sources) = output
+                .sources
+                .as_ref()
+                .filter(|sources| !sources.is_empty())
+            else {
                 anyhow::bail!("The sources are empty. Found errors: {:?}", output.errors);
-            } else {
-                &output.sources
             };
             for (path, _source) in sources.iter().rev() {
                 let Some(source) = output_sources.get(path) else {

@@ -40,6 +40,14 @@ macro_rules! standard_json {
 }
 pub(crate) use standard_json;
 
+/// Returns a path under `tests/data/standard_json_output/` for expected standard JSON outputs.
+macro_rules! standard_json_output {
+    ($relative:literal) => {
+        concat!("tests/data/standard_json_output/", $relative)
+    };
+}
+pub(crate) use standard_json_output;
+
 /// Returns a path under `tests/data/debug_symbols/` for expected `debugSymbols` outputs.
 macro_rules! debug_symbols {
     ($relative:literal) => {

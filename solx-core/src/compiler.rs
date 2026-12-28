@@ -332,18 +332,14 @@ impl<'arguments> Compiler<'arguments> {
                 let mut output = frontend.standard_json(&mut input)?;
                 run_frontend_standard_json.borrow_mut().finish();
 
-                if output.has_errors() {
+                if output.has_compilation_errors() {
                     output.write_and_exit(&input.settings.output_selection);
                 }
-                messages
-                    .lock()
-                    .expect("lock is never poisoned because worker threads do not panic")
-                    .extend(output.errors.drain(..));
 
                 let run_solx_project = profiler.start_pipeline_element("Compiler_BuildProject");
                 let project = Project::try_from_solidity_output(&mut output)?;
                 run_solx_project.borrow_mut().finish();
-                if output.has_errors() {
+                if output.has_compilation_errors() {
                     output.write_and_exit(&input.settings.output_selection);
                 }
 
@@ -356,7 +352,10 @@ impl<'arguments> Compiler<'arguments> {
                     ));
                 }
 
+                let mut source_messages = Vec::new();
+                input.resolve_sources(&mut source_messages)?;
                 let mut output = solx_standard_json::Output::new(&input.sources);
+                output.errors = source_messages;
 
                 let run_solx_llvm_ir_project =
                     profiler.start_pipeline_element("Compiler_BuildProject");
@@ -366,7 +365,7 @@ impl<'arguments> Compiler<'arguments> {
                     Some(&mut output),
                 )?;
                 run_solx_llvm_ir_project.borrow_mut().finish();
-                if output.has_errors() {
+                if output.has_compilation_errors() {
                     output.write_and_exit(&input.settings.output_selection);
                 }
 
