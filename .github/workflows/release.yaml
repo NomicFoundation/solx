@@ -632,7 +632,7 @@ jobs:
       - name: Publish release
         if: github.event_name != 'pull_request'
         # zizmor: ignore[superfluous-actions] deliberate: gh-release handles release creation, asset globbing, changelog body, and prerelease flag in one step
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           name: ${{ needs.prepare.outputs.release_title }}
           generate_release_notes: false
