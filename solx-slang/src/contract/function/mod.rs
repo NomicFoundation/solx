@@ -221,12 +221,20 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// region evaluates the arguments and yields them, ahead of the body. `sol-inline-modifiers`
     /// later expands each modifier's `sol.placeholder` into the next modifier, and the last
     /// one's into this function's body. An entry naming a base is a base-constructor call,
-    /// which the constructor chain consumes.
+    /// which the constructor chain consumes. The `sol.return_vars` ahead of the invocations
+    /// names the return pointers, and the function returns what they hold, so a modifier
+    /// argument assigning a return variable sets the result even when the body does not run.
     pub fn modifier_invocations(&mut self, node: &ModifierInvocations) {
+        let mut return_pointers = Some(self.return_pointers.clone());
         for invocation in node.iter() {
             let Some(definition) = self.contract.invoked_modifier(&invocation) else {
                 continue;
             };
+            if let Some(pointers) = return_pointers.take() {
+                self.at_node(node, |scope| {
+                    scope.current_block().return_variables(&pointers, scope);
+                });
+            }
             let modifier = self.contract.modifier_definition(&definition);
             self.at_node(&invocation, |scope| {
                 let arguments_block = scope.current_block().modifier_invocation(&modifier, scope);

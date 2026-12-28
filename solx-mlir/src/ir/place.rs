@@ -6,6 +6,7 @@ use melior::ir::Value as MlirValue;
 use melior::ir::ValueLike;
 
 use crate::Context;
+use crate::IntoOds;
 use crate::Type;
 use crate::Value;
 
@@ -93,5 +94,11 @@ impl<'context> From<Value<'context>> for Place<'context> {
         Self {
             inner: value.into_mlir(),
         }
+    }
+}
+
+impl<'context> IntoOds<MlirValue<'context, 'context>> for Place<'context> {
+    fn into_ods(self) -> MlirValue<'context, 'context> {
+        self.into_mlir()
     }
 }

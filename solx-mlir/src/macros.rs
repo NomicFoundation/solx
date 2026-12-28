@@ -194,6 +194,7 @@ macro_rules! dialect_ops {
     (@ty bytes) => { &[u8] };
     (@ty value) => { $crate::Value<'context> };
     (@ty values) => { &[$crate::Value<'context>] };
+    (@ty places) => { &[$crate::Place<'context>] };
     (@ty ty) => { $crate::Type<'context> };
     (@ty types) => { &[$crate::Type<'context>] };
     (@ty function) => { &$crate::Function<'context> };
