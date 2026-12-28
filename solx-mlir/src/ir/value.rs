@@ -212,6 +212,16 @@ impl<'context> Value<'context> {
         self.compare(zero, CmpPredicate::Ne, context)
     }
 
+    /// Clears the bits outside the encoding of the value's type with `sol.cleanup`, which also
+    /// range-checks an enum. A reference has no such bits and passes unchanged, and so does an
+    /// external function pointer, which `sol.cleanup` does not take.
+    pub fn clean(self, context: &Context<'context>) -> Self {
+        if !self.r#type().is_scalar() || self.r#type().is_external_function_reference() {
+            return self;
+        }
+        self.cleanup(context)
+    }
+
     /// The value's type.
     pub fn r#type(self) -> Type<'context> {
         Type::new(self.inner.r#type())

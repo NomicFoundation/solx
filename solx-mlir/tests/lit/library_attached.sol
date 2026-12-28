@@ -1,17 +1,29 @@
 // RUN: slang --emit-mlir=sol %s | FileCheck %s
 
+// CHECK: sol.func @{{.*external_pointer.*}}
+// CHECK:   %[[POINTER:.*]] = sol.ext_func_constant
+// CHECK:   sol.call @{{.*invoke.*}}(%[[POINTER]]) : (!sol.ext_func_ref<(ui256) -> ui256>) -> ()
+
 // CHECK: sol.func @{{.*free_function.*}}
-// CHECK:   %[[RECEIVER:.*]] = sol.load
+// CHECK:   %[[LOADED:.*]] = sol.load
+// CHECK:   %[[RECEIVER:.*]] = sol.cleanup %[[LOADED]] : ui256
 // CHECK:   sol.call @{{.*double.*}}(%[[RECEIVER]]) : (ui256) -> ui256
 
 // CHECK: sol.func @{{.*named.*}}
 // CHECK:   sol.constant 4 : ui8
-// CHECK:   %[[RECEIVER:.*]] = sol.load
+// CHECK:   %[[LOADED:.*]] = sol.load
+// CHECK:   %[[RECEIVER:.*]] = sol.cleanup %[[LOADED]] : ui256
 // CHECK:   sol.call @{{.*bump.*}}(%[[RECEIVER]], %{{.*}}) : (ui256, ui256) -> ui256
+
+// CHECK: sol.func @{{.*narrow.*}}
+// CHECK:   %[[NARROWED:.*]] = sol.cast %{{.*}} : ui256 to ui8
+// CHECK:   %[[RECEIVER:.*]] = sol.cleanup %[[NARROWED]] : ui8
+// CHECK:   sol.call @{{.*low.*}}(%[[RECEIVER]]) : (ui8) -> ()
 
 // CHECK: sol.func @{{.*plain.*}}
 // CHECK:   %[[ARG:.*]] = sol.cast
-// CHECK:   %[[RECEIVER:.*]] = sol.load
+// CHECK:   %[[LOADED:.*]] = sol.load
+// CHECK:   %[[RECEIVER:.*]] = sol.cleanup %[[LOADED]] : ui256
 // CHECK:   sol.call @{{.*bump.*}}(%[[RECEIVER]], %[[ARG]]) : (ui256, ui256) -> ui256
 
 // CHECK: sol.func @{{.*storage_receiver.*}}
@@ -34,10 +46,16 @@ library Lib {
     function fill(Box storage box, uint256 value) internal {
         box.value = value;
     }
+
+    function low(uint8 a) internal pure {}
+
+    function invoke(function(uint256) external pure returns (uint256) f) internal pure {}
 }
 
 contract User {
     using Lib for uint256;
+    using Lib for uint8;
+    using Lib for function(uint256) external pure returns (uint256);
     using Lib for Lib.Box;
     using {double} for uint256;
 
@@ -57,5 +75,15 @@ contract User {
 
     function free_function(uint256 x) public pure returns (uint256) {
         return x.double();
+    }
+
+    function narrow(uint256 x) public pure {
+        uint8(x).low();
+    }
+
+    function identity(uint256) external pure returns (uint256) {}
+
+    function external_pointer() public view {
+        this.identity.invoke();
     }
 }

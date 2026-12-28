@@ -1,10 +1,10 @@
 // RUN: slang --emit-mlir=sol --debug-info --debug-info-runtime %s | FileCheck %s --implicit-check-not='loc(unknown)'
 
-// CHECK: #[[ARITHMETIC:loc[0-9]*]] = loc("{{.*}}debug_location_arithmetic.sol":96:5)
-// CHECK: #[[BITS:loc[0-9]*]] = loc("{{.*}}debug_location_arithmetic.sol":102:5)
-// CHECK: #[[LOGIC:loc[0-9]*]] = loc("{{.*}}debug_location_arithmetic.sol":120:5)
+// CHECK: #[[ARITHMETIC:loc[0-9]*]] = loc("{{.*}}debug_location_arithmetic.sol":101:5)
+// CHECK: #[[BITS:loc[0-9]*]] = loc("{{.*}}debug_location_arithmetic.sol":107:5)
+// CHECK: #[[LOGIC:loc[0-9]*]] = loc("{{.*}}debug_location_arithmetic.sol":125:5)
 
-// CHECK: sol.func @{{.*arithmetic.*}}(%arg0: ui256 loc("{{.*}}debug_location_arithmetic.sol":96:5), %arg1: ui256 loc("{{.*}}debug_location_arithmetic.sol":96:5))
+// CHECK: sol.func @{{.*arithmetic.*}}(%arg0: ui256 loc("{{.*}}debug_location_arithmetic.sol":101:5), %arg1: ui256 loc("{{.*}}debug_location_arithmetic.sol":101:5))
 // CHECK:   sol.store %arg0, %{{.*}} loc(#[[A:loc[0-9]*]])
 // CHECK:   sol.store %arg1, %{{.*}} loc(#[[B:loc[0-9]*]])
 // CHECK:   sol.store %{{.*}}, %{{.*}} loc(#[[R:loc[0-9]*]])
@@ -40,6 +40,10 @@
 // CHECK:   sol.cast %{{.*}} : ui256 to si256 loc(#[[TO_INT256:loc[0-9]*]])
 // CHECK:   sol.bytes_cast %{{.*}} : ui256 to !sol.fixedbytes<32> loc(#[[TO_BYTES32:loc[0-9]*]])
 
+// CHECK: sol.func @{{.*equalChoices.*}}(
+// CHECK:   sol.cleanup %{{.*}} : !sol.enum<1> loc(#[[CHOICE_COMPARISON:loc[0-9]*]])
+// CHECK:   sol.cleanup %{{.*}} : !sol.enum<1> loc(#[[CHOICE_COMPARISON]])
+// CHECK:   sol.cmp eq, %{{.*}}, %{{.*}} : !sol.enum<1> loc(#[[CHOICE_COMPARISON]])
 // CHECK: sol.func @{{.*logic.*}}(
 // CHECK:   sol.load %{{.*}} loc(#[[FIRST_P:loc[0-9]*]])
 // CHECK:   sol.constant false loc(#[[FIRST_P]])
@@ -55,35 +59,36 @@
 // CHECK:   sol.return %{{.*}} : i1 loc(#[[LOGIC_RETURN:loc[0-9]*]])
 // CHECK: } loc(#[[LOGIC_FN:loc[0-9]*]])
 
-// CHECK-DAG: #[[A]] = loc("{{.*}}debug_location_arithmetic.sol":96:25)
-// CHECK-DAG: #[[B]] = loc("{{.*}}debug_location_arithmetic.sol":96:36)
-// CHECK-DAG: #[[R]] = loc("{{.*}}debug_location_arithmetic.sol":96:68)
-// CHECK-DAG: #[[READ_B]] = loc("{{.*}}debug_location_arithmetic.sol":97:17)
-// CHECK-DAG: #[[SUM]] = loc("{{.*}}debug_location_arithmetic.sol":97:13)
-// CHECK-DAG: #[[ASSIGN_SUM]] = loc("{{.*}}debug_location_arithmetic.sol":97:9)
-// CHECK-DAG: #[[PRODUCT]] = loc("{{.*}}debug_location_arithmetic.sol":98:13)
-// CHECK-DAG: #[[ASSIGN_PRODUCT]] = loc("{{.*}}debug_location_arithmetic.sol":98:9)
-// CHECK-DAG: #[[DIFFERENCE]] = loc("{{.*}}debug_location_arithmetic.sol":99:16)
-// CHECK-DAG: #[[ARITHMETIC_RETURN]] = loc("{{.*}}debug_location_arithmetic.sol":99:9)
-// CHECK-DAG: #[[AND]] = loc("{{.*}}debug_location_arithmetic.sol":103:21)
-// CHECK-DAG: #[[OR]] = loc("{{.*}}debug_location_arithmetic.sol":104:13)
-// CHECK-DAG: #[[XOR]] = loc("{{.*}}debug_location_arithmetic.sol":105:13)
-// CHECK-DAG: #[[SHIFT_LEFT]] = loc("{{.*}}debug_location_arithmetic.sol":106:13)
-// CHECK-DAG: #[[SHIFT_RIGHT]] = loc("{{.*}}debug_location_arithmetic.sol":107:13)
-// CHECK-DAG: #[[POWER]] = loc("{{.*}}debug_location_arithmetic.sol":108:16)
-// CHECK-DAG: #[[EXPONENT]] = loc("{{.*}}debug_location_arithmetic.sol":109:16)
-// CHECK-DAG: #[[BITS_RETURN]] = loc("{{.*}}debug_location_arithmetic.sol":108:9)
-// CHECK-DAG: #[[FIRST_P]] = loc("{{.*}}debug_location_arithmetic.sol":121:16)
-// CHECK-DAG: #[[Q]] = loc("{{.*}}debug_location_arithmetic.sol":121:21)
-// CHECK-DAG: #[[LAST_P]] = loc("{{.*}}debug_location_arithmetic.sol":121:26)
-// CHECK-DAG: #[[LOGIC_RETURN]] = loc("{{.*}}debug_location_arithmetic.sol":121:9)
-// CHECK-DAG: #[[EQUAL]] = loc("{{.*}}debug_location_arithmetic.sol":113:17)
-// CHECK-DAG: #[[NOT_EQUAL]] = loc("{{.*}}debug_location_arithmetic.sol":113:25)
-// CHECK-DAG: #[[TRUE]] = loc("{{.*}}debug_location_arithmetic.sol":113:33)
-// CHECK-DAG: #[[FALSE]] = loc("{{.*}}debug_location_arithmetic.sol":113:39)
-// CHECK-DAG: #[[TO_UINT8]] = loc("{{.*}}debug_location_arithmetic.sol":117:17)
-// CHECK-DAG: #[[TO_INT256]] = loc("{{.*}}debug_location_arithmetic.sol":117:27)
-// CHECK-DAG: #[[TO_BYTES32]] = loc("{{.*}}debug_location_arithmetic.sol":117:38)
+// CHECK-DAG: #[[A]] = loc("{{.*}}debug_location_arithmetic.sol":101:25)
+// CHECK-DAG: #[[B]] = loc("{{.*}}debug_location_arithmetic.sol":101:36)
+// CHECK-DAG: #[[R]] = loc("{{.*}}debug_location_arithmetic.sol":101:68)
+// CHECK-DAG: #[[READ_B]] = loc("{{.*}}debug_location_arithmetic.sol":102:17)
+// CHECK-DAG: #[[SUM]] = loc("{{.*}}debug_location_arithmetic.sol":102:13)
+// CHECK-DAG: #[[ASSIGN_SUM]] = loc("{{.*}}debug_location_arithmetic.sol":102:9)
+// CHECK-DAG: #[[PRODUCT]] = loc("{{.*}}debug_location_arithmetic.sol":103:13)
+// CHECK-DAG: #[[ASSIGN_PRODUCT]] = loc("{{.*}}debug_location_arithmetic.sol":103:9)
+// CHECK-DAG: #[[DIFFERENCE]] = loc("{{.*}}debug_location_arithmetic.sol":104:16)
+// CHECK-DAG: #[[ARITHMETIC_RETURN]] = loc("{{.*}}debug_location_arithmetic.sol":104:9)
+// CHECK-DAG: #[[AND]] = loc("{{.*}}debug_location_arithmetic.sol":108:21)
+// CHECK-DAG: #[[OR]] = loc("{{.*}}debug_location_arithmetic.sol":109:13)
+// CHECK-DAG: #[[XOR]] = loc("{{.*}}debug_location_arithmetic.sol":110:13)
+// CHECK-DAG: #[[SHIFT_LEFT]] = loc("{{.*}}debug_location_arithmetic.sol":111:13)
+// CHECK-DAG: #[[SHIFT_RIGHT]] = loc("{{.*}}debug_location_arithmetic.sol":112:13)
+// CHECK-DAG: #[[POWER]] = loc("{{.*}}debug_location_arithmetic.sol":113:16)
+// CHECK-DAG: #[[EXPONENT]] = loc("{{.*}}debug_location_arithmetic.sol":114:16)
+// CHECK-DAG: #[[BITS_RETURN]] = loc("{{.*}}debug_location_arithmetic.sol":113:9)
+// CHECK-DAG: #[[FIRST_P]] = loc("{{.*}}debug_location_arithmetic.sol":126:16)
+// CHECK-DAG: #[[Q]] = loc("{{.*}}debug_location_arithmetic.sol":126:21)
+// CHECK-DAG: #[[LAST_P]] = loc("{{.*}}debug_location_arithmetic.sol":126:26)
+// CHECK-DAG: #[[LOGIC_RETURN]] = loc("{{.*}}debug_location_arithmetic.sol":126:9)
+// CHECK-DAG: #[[EQUAL]] = loc("{{.*}}debug_location_arithmetic.sol":118:17)
+// CHECK-DAG: #[[NOT_EQUAL]] = loc("{{.*}}debug_location_arithmetic.sol":118:25)
+// CHECK-DAG: #[[TRUE]] = loc("{{.*}}debug_location_arithmetic.sol":118:33)
+// CHECK-DAG: #[[FALSE]] = loc("{{.*}}debug_location_arithmetic.sol":118:39)
+// CHECK-DAG: #[[TO_UINT8]] = loc("{{.*}}debug_location_arithmetic.sol":122:17)
+// CHECK-DAG: #[[TO_INT256]] = loc("{{.*}}debug_location_arithmetic.sol":122:27)
+// CHECK-DAG: #[[TO_BYTES32]] = loc("{{.*}}debug_location_arithmetic.sol":122:38)
+// CHECK-DAG: #[[CHOICE_COMPARISON]] = loc("{{.*}}debug_location_arithmetic.sol":132:16)
 
 // CHECK-DAG: #[[ARITHMETIC_FN]] = loc(fused<#[[ARITHMETIC_SP:di_subprogram[0-9]*]]>[#[[ARITHMETIC]]])
 // CHECK-DAG: #[[ARITHMETIC_SP]] = #llvm.di_subprogram<{{.*}}name = "arithmetic", linkageName = "arithmetic", {{.*}}type = #di_subroutine_type>
@@ -119,5 +124,11 @@ contract C {
 
     function logic(bool p, bool q) public pure returns (bool) {
         return p && q || p;
+    }
+
+    enum Choice { First, Second }
+
+    function equalChoices(Choice a, Choice b) public pure returns (bool) {
+        return a == b;
     }
 }
