@@ -6,7 +6,7 @@
 
 // CHECK: sol.func @{{.*bytecode_hash.*}}
 // CHECK:   %[[HASH_RECEIVER:.*]] = sol.address_cast %{{.*}} : !sol.address<payable> to !sol.address
-// CHECK:   sol.code_hash %[[HASH_RECEIVER]] : !sol.address -> ui256
+// CHECK:   sol.code_hash %[[HASH_RECEIVER]] : !sol.address -> !sol.fixedbytes<32>
 
 // CHECK: sol.func @{{.*bytecode_length.*}}
 // CHECK:   %[[LENGTH_RECEIVER:.*]] = sol.address_cast %{{.*}} : !sol.address<payable> to !sol.address

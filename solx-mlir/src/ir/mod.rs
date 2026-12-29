@@ -161,7 +161,7 @@ dialect_ops! {
         BalanceOperation.cont_addr(address).out(word())
     }
     Value::code_hash(address: value) -> value {
-        CodeHashOperation.cont_addr(address).out(word())
+        CodeHashOperation.cont_addr(address).out(fixed_bytes(solx_utils::BYTE_LENGTH_FIELD))
     }
     Value::code(address: value) -> value {
         CodeOperation.cont_addr(address).out(memory())
