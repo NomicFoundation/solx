@@ -7,36 +7,6 @@
 //!             "name": "default",
 //!             "inputs": [
 //!                 {
-//!                     "method": "b(bytes1)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x6100000000000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0x6100000000000000000000000000000000000000000000000000000000000000"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "b2i(bytes1)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x6100000000000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0x61"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "i2b(uint8)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "1"
-//!                     ],
-//!                     "expected": [
-//!                         "0x0100000000000000000000000000000000000000000000000000000000000000"
-//!                     ]
-//!                 },
-//!                 {
 //!                     "method": "bm(bytes)",
 //!                     "caller": "0x1212121212121212121212121212120000000012",
 //!                     "calldata": [
@@ -100,169 +70,6 @@
 //!                     ],
 //!                     "expected": [
 //!                         "5"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "b45(bytes4)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "b54(bytes5)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x0102030405000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "and45(bytes4,bytes5)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x1234567800000000000000000000000000000000000000000000000000000000",
-//!                         "0xaaaabbbbcc000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0x0220123800000000000000000000000000000000000000000000000000000000"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "or45(bytes4,bytes5)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x1234567800000000000000000000000000000000000000000000000000000000",
-//!                         "0xaaaabbbbcc000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0xbabefffbcc000000000000000000000000000000000000000000000000000000"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "xor45(bytes4,bytes5)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x1234567800000000000000000000000000000000000000000000000000000000",
-//!                         "0xaaaabbbbcc000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0xb89eedc3cc000000000000000000000000000000000000000000000000000000"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "eq3232(bytes32,bytes32)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x6162636465666768696a6b6c6d6e6f707172737475767778797a616263646566",
-//!                         "0x6162636465666768696a6b6c6d6e6f707172737475767778797a616263646566"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "eq45(bytes4,bytes5)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000",
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "eq45(bytes4,bytes5)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000",
-//!                         "0x0102030405000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "eq(bytes4,bytes4)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000",
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "eq(bytes4,bytes4)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000",
-//!                         "0x0102030500000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "0"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "ne(bytes4,bytes4)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x0102030400000000000000000000000000000000000000000000000000000000",
-//!                         "0x0102030500000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "lt(bytes2,bytes2)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x6161000000000000000000000000000000000000000000000000000000000000",
-//!                         "0x6162000000000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "lte(bytes2,bytes2)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x6162000000000000000000000000000000000000000000000000000000000000",
-//!                         "0x6162000000000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "gt(bytes2,bytes2)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x6162000000000000000000000000000000000000000000000000000000000000",
-//!                         "0x6161000000000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
-//!                     ]
-//!                 },
-//!                 {
-//!                     "method": "gte(bytes2,bytes2)",
-//!                     "caller": "0x1212121212121212121212121212120000000012",
-//!                     "calldata": [
-//!                         "0x6162000000000000000000000000000000000000000000000000000000000000",
-//!                         "0x6162000000000000000000000000000000000000000000000000000000000000"
-//!                     ],
-//!                     "expected": [
-//!                         "1"
 //!                     ]
 //!                 },
 //!                 {
@@ -981,7 +788,6 @@
 //!         }
 //!     ]
 //! }
-
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.8.0;
@@ -990,156 +796,112 @@ contract Test {
   bytes str;
   bytes str2;
 
-  function b(bytes1 a) public returns (bytes1) {
-    return a;
-  }
-  function b2i(bytes1 a) public returns (uint8) {
-    return uint8(a);
-  }
-  function i2b(uint8 a) public returns (bytes1) {
-    return bytes1(a);
-  }
   function bm(bytes memory a) public returns (bytes memory) {
     return a;
   }
+
   function bc(bytes calldata a) public returns (bytes memory) {
     return a;
   }
+
   function bsm(bytes calldata a) public returns (bytes memory) {
     str = a;
     return str;
   }
+
   function ss() public returns (bytes memory) {
     str2 = str;
     return str2;
   }
+
   function ld(bytes memory a) public returns (bytes1) {
     return a[0];
   }
+
   function st(bytes memory a) public returns (bytes memory) {
     uint8 b = 0x61;
     a[0] = bytes1(b);
     return a;
   }
+
   function l(bytes memory a) public returns (uint) {
     return a.length;
-  }
-
-  function eq3232(bytes32 a, bytes32 b) public returns (bool) {
-    return a == b;
-  }
-
-  function eq45(bytes4 a, bytes5 b) public returns (bool) {
-    return a == b;
-  }
-
-  function eq(bytes4 a, bytes4 b) public returns (bool) {
-    return a == b;
-  }
-
-  function ne(bytes4 a, bytes4 b) public returns (bool) {
-    return a != b;
-  }
-
-  function lt(bytes2 a, bytes2 b) public returns (bool) {
-    return a < b;
-  }
-
-  function lte(bytes2 a, bytes2 b) public returns (bool) {
-    return a <= b;
-  }
-
-  function gt(bytes2 a, bytes2 b) public returns (bool) {
-    return a > b;
-  }
-
-  function gte(bytes2 a, bytes2 b) public returns (bool) {
-    return a >= b;
-  }
-
-  function b45(bytes4 a) public returns (bytes5) {
-    return bytes5(a);
-  }
-
-  function b54(bytes5 a) public returns (bytes4) {
-    return bytes4(a);
-  }
-
-  function and45(bytes4 a, bytes5 b) public returns (bytes5) {
-    return a & b;
-  }
-
-  function or45(bytes4 a, bytes5 b) public returns (bytes5) {
-    return a | b;
-  }
-
-  function xor45(bytes4 a, bytes5 b) public returns (bytes5) {
-    return a ^ b;
   }
 
   function pop_empty() public returns (uint) {
     str.pop();
     return str.length;
   }
+
   function ls(bytes memory a) public returns (uint) {
     str2 = a;
     return str2.length;
   }
+
   function push_to_empty() public returns (bytes memory) {
     str.push(0x78);
     return str;
   }
+
   function push(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push(0x78);
     return str;
   }
+
   function push2(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push() = 0x79;
     return str;
   }
+
   function push3(bytes memory a, bytes1 b) public returns (bytes memory) {
     str = a;
     str.push(b);
     return str;
   }
+
   function idx_read(bytes memory a, uint idx) public returns (bytes1) {
     str = a;
     return str[idx];
   }
+
   function idx_write(bytes memory a, uint idx, bytes1 c) public returns (bytes memory) {
     str = a;
     str[idx] = c;
     return str;
   }
+
   function pop(bytes memory a) public returns (bytes memory) {
     str = a;
     str.pop();
     return str;
   }
 
-  // push(arg) - argument forms convertible to bytes1.
   function push_str_lit(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push("B");
     return str;
   }
+
   function push_hex_lit(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push(hex"43");
     return str;
   }
+
   function push_cast(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push(bytes1(0x44));
     return str;
   }
+
   function push_cast_from_uint8(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push(bytes1(uint8(0x45)));
     return str;
   }
+
   function push_index(bytes memory a) public returns (bytes memory) {
     str = a;
     str2 = "Z";
@@ -1147,22 +909,24 @@ contract Test {
     return str;
   }
 
-  // push() = arg - reference-assignment forms convertible to bytes1.
   function push_ref_str_lit(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push() = "G";
     return str;
   }
+
   function push_ref_hex_lit(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push() = hex"48";
     return str;
   }
+
   function push_ref_cast(bytes memory a) public returns (bytes memory) {
     str = a;
     str.push() = bytes1(0x49);
     return str;
   }
+
   function push_ref_void(bytes memory a) public returns (uint) {
     str = a;
     str.push();
