@@ -63,18 +63,16 @@ pub struct SolxTester<'a> {
 }
 
 impl<'a> SolxTester<'a> {
-    /// The Solidity simple tests directory.
-    const SOLIDITY_SIMPLE: &'static str = "tests/solidity/simple";
-    /// The Solidity complex tests directory.
-    const SOLIDITY_COMPLEX: &'static str = "tests/solidity/complex";
+    /// The Solidity tests directory, with single-file tests and multi-file tests side by side.
+    const SOLIDITY: &'static str = "tests/solx-tester/solidity";
     /// The Solidity upstream tests directory.
     const SOLIDITY_UPSTREAM: &'static str = "solidity/test/libsolidity/semanticTests";
 
-    /// The Yul simple tests directory.
-    const YUL_SIMPLE: &'static str = "tests/yul";
+    /// The Yul tests directory.
+    const YUL: &'static str = "tests/solx-tester/yul";
 
-    /// The LLVM IR simple tests directory.
-    const LLVM_IR_SIMPLE: &'static str = "tests/llvm-ir";
+    /// The LLVM IR tests directory.
+    const LLVM_IR: &'static str = "tests/solx-tester/llvm_ir";
 }
 
 impl<'a> SolxTester<'a> {
@@ -148,12 +146,12 @@ impl<'a> SolxTester<'a> {
         let mut tests = Vec::with_capacity(16384);
 
         tests.extend(self.directory::<SolxDirectory>(
-            Self::SOLIDITY_SIMPLE,
+            Self::SOLIDITY,
             solx_utils::EXTENSION_SOLIDITY,
             solidity_compiler.clone(),
         )?);
         tests.extend(self.directory::<SolxDirectory>(
-            Self::SOLIDITY_COMPLEX,
+            Self::SOLIDITY,
             solx_utils::EXTENSION_JSON,
             solidity_compiler.clone(),
         )?);
@@ -164,13 +162,13 @@ impl<'a> SolxTester<'a> {
         )?);
 
         tests.extend(self.directory::<SolxDirectory>(
-            Self::YUL_SIMPLE,
+            Self::YUL,
             solx_utils::EXTENSION_YUL,
             yul_compiler,
         )?);
 
         tests.extend(self.directory::<SolxDirectory>(
-            Self::LLVM_IR_SIMPLE,
+            Self::LLVM_IR,
             solx_utils::EXTENSION_LLVM_SOURCE,
             llvm_ir_compiler,
         )?);

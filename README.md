@@ -12,8 +12,8 @@
 The tester runs **Slang** against:
 
 - [Semantic tests](./solidity/test/libsolidity/semanticTests/) from the **solc** repository
-- [DeFi protocols](./tests/solidity/complex/defi): UniswapV2, UniswapV3, Mooniswap, StarkEx
-- [Additional tests](./tests/solidity) written by the **Slang** team
+- [DeFi protocols](./tests/solx-tester/solidity/program/application/defi): UniswapV2, UniswapV3, Mooniswap, StarkEx
+- [Additional tests](./tests/solx-tester) written by the **Slang** team
 
 Planned:
 
@@ -80,10 +80,10 @@ For reference, see [llvm-sys](https://crates.io/crates/llvm-sys) and [Local LLVM
 
 Additionally, this repository vendors tests and test projects that preserve their original licenses:
 
-- [UniswapV2](./tests/solidity/complex/defi/UniswapV2)
-- [UniswapV3](./tests/solidity/complex/defi/UniswapV3)
-- [Mooniswap](./tests/solidity/complex/defi/Mooniswap)
-- [StarkEx Verifier](./tests/solidity/complex/defi/starkex-verifier)
+- [UniswapV2](./tests/solx-tester/solidity/program/application/defi/uniswap_v2)
+- [UniswapV3](./tests/solx-tester/solidity/program/application/defi/uniswap_v3)
+- [Mooniswap](./tests/solx-tester/solidity/program/application/defi/mooniswap)
+- [StarkEx Verifier](./tests/solx-tester/solidity/program/application/defi/starkex_verifier)
 
 These projects are modified for the purposes of testing our compiler toolchain and are not used outside of this repository.
 

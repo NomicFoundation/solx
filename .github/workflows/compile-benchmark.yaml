@@ -1,6 +1,6 @@
 name: Compile Benchmark
 
-# Times `slang --standard-json` over the fixtures in tests/benchmark/fixtures
+# Times `slang --standard-json` over the fixtures in tests/compile-benchmark/fixtures
 # with hyperfine, comparing the PR merged into its base branch against main and
 # a pinned prerelease binary, and posts the report as a PR comment. Report-only
 # (no pass/fail gating on timings).
@@ -170,13 +170,13 @@ jobs:
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           MAIN_SHA: ${{ steps.checkout-main.outputs.commit }}
         run: |
-          ./tests/benchmark/run.sh \
+          ./tests/compile-benchmark/run.sh \
             --bin pr=./target/x86_64-unknown-linux-gnu/release/slang \
             --bin main=./temp-solx-main/target/x86_64-unknown-linux-gnu/release/slang \
             --bin prerelease=./slang-prerelease \
             --runs 10 --warmup 1 \
             --out benchmark-out
-          python3 ./tests/benchmark/report.py --dir benchmark-out --out benchmark-out/report.md
+          python3 ./tests/compile-benchmark/report.py --dir benchmark-out --out benchmark-out/report.md
 
       - name: Post benchmark report comment
         if: github.event_name == 'pull_request'
