@@ -1,5 +1,5 @@
-//! { "modes": [ "E" ], "cases": [{
-//!     "name": "test",
+//! { "cases": [ {
+//!     "name": "legacy_codegen",
 //!     "inputs": [
 //!         {
 //!             "method": "f",
@@ -10,10 +10,28 @@
 //!         "8",
 //!         "8",
 //!         "8"
+//!     ],
+//!     "modes": [
+//!         "E"
 //!     ]
-//!     }
-//! ]}
-
+//! }, {
+//!     "name": "ir_codegen",
+//!     "inputs": [
+//!         {
+//!             "method": "f",
+//!             "calldata": []
+//!         }
+//!     ],
+//!     "expected": [
+//!         "0",
+//!         "8",
+//!         "0"
+//!     ],
+//!     "modes": [
+//!         "Y",
+//!         "I"
+//!     ]
+//! } ] }
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.8.20;
