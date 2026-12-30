@@ -179,11 +179,6 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
         self.contract.source_unit.resolve(node, inherited_location)
     }
 
-    /// The types of the values a Slang semantic type holds, resolved through the source unit scope.
-    pub fn resolve_flattened(&mut self, node: &Type) -> Vec<MlirType<'context>> {
-        self.contract.source_unit.resolve_flattened(node)
-    }
-
     /// The binder's typing of a node, resolved through the source unit scope.
     pub fn typing(&mut self, slang_type: Option<Type>) -> MlirType<'context> {
         self.contract.source_unit.typing(slang_type)

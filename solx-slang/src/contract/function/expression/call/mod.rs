@@ -962,7 +962,10 @@ impl Call {
                             scope,
                         )
                     };
-                let result_types = scope.resolve_flattened(&return_slang_type);
+                let result_types = scope
+                    .contract
+                    .source_unit
+                    .resolve_flattened(&return_slang_type);
                 Value::decode(payload, &result_types, scope)
             }
             Some(BuiltIn::ArrayPop) => {

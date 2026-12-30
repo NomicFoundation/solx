@@ -13,7 +13,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     /// The ternary conditional operator, lowered to a branch on the condition so only the selected
     /// arm runs.
     pub fn conditional_values(&mut self, node: &ConditionalExpression) -> Vec<Value<'context>> {
-        let element_types = self.resolve_flattened(
+        let element_types = self.contract.source_unit.resolve_flattened(
             &node
                 .get_type()
                 .expect("slang types every conditional expression"),
