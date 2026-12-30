@@ -24,8 +24,33 @@
 //!     "expected": [
 //!         "2"
 //!     ]
+//! }, {
+//!     "name": "duplicate_of_first",
+//!     "inputs": [
+//!         {
+//!             "method": "entry",
+//!             "calldata": [
+//!                 "0"
+//!             ]
+//!         }
+//!     ],
+//!     "expected": [
+//!         "1"
+//!     ]
+//! }, {
+//!     "name": "duplicate_of_second",
+//!     "inputs": [
+//!         {
+//!             "method": "entry",
+//!             "calldata": [
+//!                 "1"
+//!             ]
+//!         }
+//!     ],
+//!     "expected": [
+//!         "2"
+//!     ]
 //! } ] }
-
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.6.0;
