@@ -1,5 +1,5 @@
-//! { "modes": [ "E" ], "cases": [ {
-//!     "name": "outerConstructedStartTokenId",
+//! { "cases": [ {
+//!     "name": "legacy_codegen",
 //!     "inputs": [
 //!         {
 //!             "method": "innerConstructedStartTokenId",
@@ -8,9 +8,26 @@
 //!     ],
 //!     "expected": [
 //!         "1"
+//!     ],
+//!     "modes": [
+//!         "E"
+//!     ]
+//! }, {
+//!     "name": "ir_codegen",
+//!     "inputs": [
+//!         {
+//!             "method": "innerConstructedStartTokenId",
+//!             "calldata": []
+//!         }
+//!     ],
+//!     "expected": [
+//!         "0"
+//!     ],
+//!     "modes": [
+//!         "Y",
+//!         "I"
 //!     ]
 //! } ] }
-
 // SPDX-License-Identifier: MIT
 
 // Fails with the Yul pipeline even with the latest solc (v0.8.19).
