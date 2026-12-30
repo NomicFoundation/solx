@@ -129,7 +129,7 @@ jobs:
         run: |
           TMP="${PROFDATA_FILE}.tmp"
           TARGET_DIR="./target/x86_64-unknown-linux-gnu/release"
-          for TEST_PATH in tests/solidity/simple/default.sol tests/solidity/complex/default; do
+          for TEST_PATH in tests/solx-tester/solidity/default.sol tests/solx-tester/solidity/default_multiple_files tests/solx-tester/solidity/default_single_file; do
             WORKDIR=$(basename "${TEST_PATH}")
             mkdir -p "${GITHUB_WORKSPACE}/${WORKDIR}"
             "${TARGET_DIR}/solx-dev" test solx-tester \

@@ -19,23 +19,28 @@ config.environment["PATH"] = os.pathsep.join(
     [solx_bin_dir, os.environ.get("PATH", "")]
 )
 
+solidity_tests_dir = os.path.join(solx_root, "tests", "solx-tester", "solidity")
+
 config.substitutions.append(
-    ("%constants", os.path.join(solx_root, "tests", "solidity", "simple", "constants").replace("\\", "/"))
+    ("%constant_folding", os.path.join(solidity_tests_dir, "compiler", "optimization", "constant_folding").replace("\\", "/"))
 )
 config.substitutions.append(
-    ("%evaluation_order", os.path.join(solx_root, "tests", "solidity", "simple", "evaluation_order").replace("\\", "/"))
+    ("%evaluation_order", os.path.join(solidity_tests_dir, "language", "expression", "evaluation_order").replace("\\", "/"))
 )
 config.substitutions.append(
-    ("%for_loop", os.path.join(solx_root, "tests", "solidity", "simple", "loop", "for").replace("\\", "/"))
+    ("%initialization_order", os.path.join(solidity_tests_dir, "language", "contract", "constructor", "initialization_order").replace("\\", "/"))
 )
 config.substitutions.append(
-    ("%qualifier_module", os.path.join(solx_root, "tests", "solidity", "complex", "qualifier_module").replace("\\", "/"))
+    ("%for_loop", os.path.join(solidity_tests_dir, "language", "expression", "control_structure", "for").replace("\\", "/"))
 )
 config.substitutions.append(
-    ("%qualifier_type_name", os.path.join(solx_root, "tests", "solidity", "complex", "qualifier_type_name").replace("\\", "/"))
+    ("%module_qualifier", os.path.join(solidity_tests_dir, "language", "source_unit", "import", "module_qualifier").replace("\\", "/"))
 )
 config.substitutions.append(
-    ("%qualifier_library_external", os.path.join(solx_root, "tests", "solidity", "complex", "qualifier_library_external").replace("\\", "/"))
+    ("%qualified_type_name", os.path.join(solidity_tests_dir, "language", "source_unit", "import", "qualified_type_name").replace("\\", "/"))
+)
+config.substitutions.append(
+    ("%qualified_external_call", os.path.join(solidity_tests_dir, "language", "contract", "library", "qualified_external_call").replace("\\", "/"))
 )
 
 config.test_source_root = config_dir

@@ -110,7 +110,7 @@ A type has one inherent `impl` block, with public items before private ones.
 
 ### Fixtures
 
-1. A LIT fixture pins op shape. A tester case under [`tests/solidity/`](./tests/solidity/) pins behavior.
+1. A LIT fixture pins op shape. A tester case under [`tests/solx-tester/solidity/`](./tests/solx-tester/solidity/) pins behavior.
 
 2. A fixture has one RUN line, `slang --emit-mlir=sol %s | FileCheck %s`, and no prose. The CHECKs are the whole statement. A debug-location fixture runs `slang --emit-mlir=sol --debug-info --debug-info-runtime %s | FileCheck %s --implicit-check-not='loc(unknown)'`.
 
@@ -163,7 +163,7 @@ cargo build --release    # target/release/slang
 cargo test                                        # unit and CLI tests
 cargo clippy --all-targets
 cargo build --release && cargo run-tester         # the REVM corpus at -O M3B3 against target/release/slang
-cargo run-tester --path tests/solidity/simple/default.sol   # one test
+cargo run-tester --path tests/solx-tester/solidity/default.sol   # one test
 ```
 
 LIT runs the fixtures under [`solx-mlir/tests/lit/`](./solx-mlir/tests/lit/) against `target/debug/slang`:

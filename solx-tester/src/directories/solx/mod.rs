@@ -38,6 +38,10 @@ impl Collection for SolxDirectory {
             })?;
 
             if entry_type.is_dir() {
+                // The sources of a multi-file test are no single-file tests.
+                if extension != solx_utils::EXTENSION_JSON && path.join("test.json").is_file() {
+                    continue;
+                }
                 tests.extend(Self::read_all(
                     path.as_path(),
                     extension,

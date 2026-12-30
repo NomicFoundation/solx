@@ -363,6 +363,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: zizmor --format github .github
 
+  test-layout-check:
+    name: Test layout check
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that a test tool reads every file under tests/
+        run: |
+          outside=$(git ls-files -- tests | grep -vE '^tests/(solx-tester|compile-benchmark|sourcify-sweep)/' || true)
+          if [ -n "${outside}" ]; then
+            while IFS= read -r path; do
+              echo "::error file=${path}::No test tool reads ${path}. Move it under tests/solx-tester, tests/compile-benchmark or tests/sourcify-sweep; the Test Collection section of docs/src/developer-guide/01-testing.md places a solx-tester test."
+            done <<< "${outside}"
+            exit 1
+          fi
+
   pr-checks:
     name: PR Checks (Tests)
     runs-on: ubuntu-26.04
@@ -375,6 +394,7 @@ jobs:
       - renovate-config-check
       - actionlint
       - zizmor
+      - test-layout-check
     steps:
       - name: Decide on PR checks
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0

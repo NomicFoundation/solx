@@ -1,4 +1,4 @@
-// RUN: slang --emit-mlir=sol %evaluation_order/base_constructor.sol | FileCheck %s
+// RUN: slang --emit-mlir=sol %initialization_order/base_constructor_arguments.sol | FileCheck %s
 
 // CHECK: sol.func @"@constructor()_{{[0-9]+}}"
 // CHECK:   sol.constant 2 : ui8
