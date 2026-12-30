@@ -73,8 +73,7 @@ pub enum Call {
     /// function rather than the override the object would resolve.
     Qualified(FunctionDefinition),
     /// An attached call to a selectorless library or free function: the receiver leads the
-    /// argument list of an internal `sol.call` and is evaluated after the rest of it, cleaned to
-    /// its parameter type as legacy does, since the callee's inline assembly can read its bits.
+    /// argument list of an internal `sol.call` and is evaluated after the rest of it.
     Attached(Expression, FunctionDefinition),
     /// A call through a function-typed value, internal or external.
     FunctionPointer(Expression, FunctionType),
