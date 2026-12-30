@@ -74,11 +74,9 @@ Memory builtins are subject to LLVM memory optimizations. Operations that do not
 | Builtin | Lowering | Notes |
 |---|---|---|
 | `sload` | Address space 5 load | Load from persistent storage |
-| `sstore` | Address space 5 store | Store to persistent storage |
+| `sstore` | Address space 5 store | Store to persistent storage; writing back the value just loaded from its slot is [not guaranteed to halt a static call](../user-guide/04-limitations.md#optimizer-and-assembly-semantics) |
 | `tload` | Address space 6 load | Load from transient storage (EIP-1153) |
-| `tstore` | Address space 6 store | Store to transient storage (EIP-1153) |
-
-An `sstore` or `tstore` writing back the value just loaded from its slot may be removed with the halt it would perform in a static call. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
+| `tstore` | Address space 6 store | Store to transient storage (EIP-1153); writing back the value just loaded from its slot is [not guaranteed to halt a static call](../user-guide/04-limitations.md#optimizer-and-assembly-semantics) |
 
 ## Immutables
 
@@ -95,9 +93,7 @@ An `sstore` or `tstore` writing back the value just loaded from its slot may be 
 | `calldatasize` | Intrinsic `llvm.evm.calldatasize` | Size of calldata |
 | `calldatacopy` | memcpy from address space 2 to 1 | Copy calldata to memory |
 | `returndatasize` | Intrinsic `llvm.evm.returndatasize` | Size of return data |
-| `returndatacopy` | memcpy from address space 3 to 1 | Copy return data to memory |
-
-A `returndatacopy` whose bytes are never read may be removed with its out-of-bounds revert. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
+| `returndatacopy` | memcpy from address space 3 to 1 | Copy return data to memory; a copy whose bytes are never read is [not guaranteed to revert out of bounds](../user-guide/04-limitations.md#optimizer-and-assembly-semantics) |
 
 ## Code Operations
 
