@@ -156,9 +156,8 @@ impl Call {
                 let signature = scope.contract.function_definition(&function_definition);
                 let parameters = &signature.function_type.parameters;
                 let converted = scope.converted_arguments(&arguments, &parameters[1..]);
-                let operands: Vec<_> = std::iter::once(scope.cleaned(&receiver, parameters[0]))
-                    .chain(converted)
-                    .collect();
+                let receiver = scope.converted(&receiver, parameters[0]).clean(scope);
+                let operands: Vec<_> = std::iter::once(receiver).chain(converted).collect();
                 Function::call(&signature, &operands, scope)
             }
             Self::FunctionPointer(callee, function_type) => {

@@ -58,6 +58,9 @@ dialect_ops! {
     Value::enum_cast(self, target_type: ty) -> value {
         EnumCastOperation.inp(self).out(target_type)
     }
+    Value::cleanup(self) -> value {
+        CleanupOperation.value(self)
+    }
     Value::dyn_bytes_to_fixedbytes(self, target_type: ty) -> value {
         DynBytesToFixedBytesOperation.inp(self).out(target_type)
     }

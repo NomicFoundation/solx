@@ -358,8 +358,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     }
 
     /// Emits an expression converted to `target_type` as `converted` does, an enum range-checked
-    /// even at its own type, for the operands of a comparison, the elements of an array literal,
-    /// the receiver of an attached call and an indexed event argument.
+    /// even at its own type where legacy converts with cleanup.
     pub fn cleaned(
         &mut self,
         expression: &Expression,
@@ -367,7 +366,7 @@ impl<'contract, 'source_unit, 'context> FunctionScope<'contract, 'source_unit, '
     ) -> Value<'context> {
         let value = self.converted(expression, target_type);
         if target_type.is_enum() {
-            return value.enum_cast(target_type, self);
+            return value.clean(self);
         }
         value
     }

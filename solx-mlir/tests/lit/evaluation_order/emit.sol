@@ -13,7 +13,7 @@
 // CHECK:   sol.emit "Indexed(uint256,uint256)" indexed = [%[[FIRST]], %[[SECOND]]]
 
 // CHECK: sol.func @{{.*indexedEnum.*}}
-// CHECK:   %[[ENUM:.*]] = sol.enum_cast %{{.*}} : !sol.enum<1> to !sol.enum<1>
+// CHECK:   %[[ENUM:.*]] = sol.cleanup %{{.*}} : !sol.enum<1>
 // CHECK:   %[[ENUM_VALUE:.*]] = sol.call @{{.*fail.*}}
 // CHECK:   sol.emit "Chosen(uint256,uint8)" indexed = [%[[ENUM_VALUE]], %[[ENUM]]]
 
