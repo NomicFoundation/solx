@@ -179,15 +179,21 @@ impl<'context> SourceUnitScope<'context> {
                 .iter()
                 .map(|parameter_type| scope.resolve(parameter_type, None))
                 .collect(),
-            results: match function_type.return_type() {
-                Type::Tuple(tuple_type) => tuple_type
-                    .types()
-                    .iter()
-                    .map(|element_type| scope.resolve(element_type, None))
-                    .collect(),
-                other => vec![scope.resolve(&other, None)],
-            },
+            results: scope.resolve_flattened(&function_type.return_type()),
         })
+    }
+
+    /// Resolves a Slang semantic type to the Sol dialect types of the values it holds, a nested
+    /// tuple flattening into the same list as `tuple_values` flattens its values.
+    pub fn resolve_flattened(&mut self, node: &Type) -> Vec<MlirType<'context>> {
+        match node {
+            Type::Tuple(tuple_type) => tuple_type
+                .types()
+                .iter()
+                .flat_map(|element_type| self.resolve_flattened(element_type))
+                .collect(),
+            other => vec![self.resolve(other, None)],
+        }
     }
 
     /// Resolves the binder's typing of a node to its Sol dialect MLIR type.
