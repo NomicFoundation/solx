@@ -10,6 +10,8 @@ Yul builtins are lowered through one of three strategies:
 - **LLVM intrinsic**: the builtin maps to an `llvm.evm.*` intrinsic that the EVM backend expands to opcodes.
 - **Address space access**: the builtin maps to a load or store in a typed LLVM address space (see [EVM Instructions: Address Space Model](./02-evm-instructions.md#address-space-model)).
 
+Builtins are subject to LLVM optimizations. Operations whose effect is unused or leaves state unchanged may be removed even when they would have affected gas or `msize()`, or halted. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
+
 ## Arithmetic
 
 | Builtin | Lowering | Notes |
@@ -67,16 +69,14 @@ Yul builtins are lowered through one of three strategies:
 | `mcopy` | memcpy in address space 1 | EIP-5656 memory copy |
 | `msize` | Intrinsic `llvm.evm.msize` | Highest accessed memory index |
 
-Memory builtins are subject to LLVM memory optimizations. Operations that do not change memory contents may be removed even when they would have affected gas or `msize()`. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
-
 ## Storage
 
 | Builtin | Lowering | Notes |
 |---|---|---|
 | `sload` | Address space 5 load | Load from persistent storage |
-| `sstore` | Address space 5 store | Store to persistent storage; writing back the value just loaded from its slot is [not guaranteed to halt a static call](../user-guide/04-limitations.md#optimizer-and-assembly-semantics) |
+| `sstore` | Address space 5 store | Store to persistent storage |
 | `tload` | Address space 6 load | Load from transient storage (EIP-1153) |
-| `tstore` | Address space 6 store | Store to transient storage (EIP-1153); writing back the value just loaded from its slot is [not guaranteed to halt a static call](../user-guide/04-limitations.md#optimizer-and-assembly-semantics) |
+| `tstore` | Address space 6 store | Store to transient storage (EIP-1153) |
 
 ## Immutables
 
@@ -93,7 +93,7 @@ Memory builtins are subject to LLVM memory optimizations. Operations that do not
 | `calldatasize` | Intrinsic `llvm.evm.calldatasize` | Size of calldata |
 | `calldatacopy` | memcpy from address space 2 to 1 | Copy calldata to memory |
 | `returndatasize` | Intrinsic `llvm.evm.returndatasize` | Size of return data |
-| `returndatacopy` | memcpy from address space 3 to 1 | Copy return data to memory; a copy whose bytes are never read is [not guaranteed to revert out of bounds](../user-guide/04-limitations.md#optimizer-and-assembly-semantics) |
+| `returndatacopy` | memcpy from address space 3 to 1 | Copy return data to memory |
 
 ## Code Operations
 
