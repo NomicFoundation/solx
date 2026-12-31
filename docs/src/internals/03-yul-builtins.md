@@ -10,6 +10,8 @@ Yul builtins are lowered through one of three strategies:
 - **LLVM intrinsic**: the builtin maps to an `llvm.evm.*` intrinsic that the EVM backend expands to opcodes.
 - **Address space access**: the builtin maps to a load or store in a typed LLVM address space (see [EVM Instructions: Address Space Model](./02-evm-instructions.md#address-space-model)).
 
+Builtins are subject to LLVM optimizations. Operations whose effect is unused or leaves state unchanged may be removed even when they would have affected gas or `msize()`, or halted. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
+
 ## Arithmetic
 
 | Builtin | Lowering | Notes |
@@ -66,8 +68,6 @@ Yul builtins are lowered through one of three strategies:
 | `mstore8` | Intrinsic `llvm.evm.mstore8` | Store single byte to memory |
 | `mcopy` | memcpy in address space 1 | EIP-5656 memory copy |
 | `msize` | Intrinsic `llvm.evm.msize` | Highest accessed memory index |
-
-Memory builtins are subject to LLVM memory optimizations. Operations that do not change memory contents may be removed even when they would have affected gas or `msize()`. See [Optimizer and Assembly Semantics](../user-guide/04-limitations.md#optimizer-and-assembly-semantics).
 
 ## Storage
 
